@@ -46,13 +46,16 @@ async function readRaw(req) {
   return Buffer.isBuffer(b) ? b.toString('utf8') : typeof b === 'string' ? b : '';
 }
 
+/* секретов может быть несколько: IG_APP_SECRET и IG_APP_SECRET_2 (или через запятую) — если события шлют два приложения Meta */
 function signatureOk(raw, header) {
-  const secret = process.env.IG_APP_SECRET;
-  if (!secret || !header) return false;
-  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex');
-  const a = Buffer.from(expected);
+  const secrets = [process.env.IG_APP_SECRET, process.env.IG_APP_SECRET_2]
+    .flatMap((s) => String(s || '').split(',')).map((s) => s.trim()).filter(Boolean);
+  if (!secrets.length || !header) return false;
   const b = Buffer.from(String(header));
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return secrets.some((secret) => {
+    const a = Buffer.from('sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex'));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
 }
 
 async function clientLabel(igsid) {
