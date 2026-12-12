@@ -137,7 +137,26 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
 
   const raw = await readRaw(req);
-  if (!signatureOk(raw, req.headers['x-hub-signature-256'])) return res.status(401).end();
+  if (!signatureOk(raw, req.headers['x-hub-signature-256'])) {
+    // подпись не совпала: пишем, что это за событие (без текста переписки), чтобы понять, кто его шлёт
+    let b = {};
+    try { b = JSON.parse(raw); } catch (e) { /* не JSON */ }
+    const now = Date.now();
+    console.log('[ig] rejected', JSON.stringify({
+      sig: req.headers['x-hub-signature-256'] ? 'sha256' : 'none',
+      ua: String(req.headers['user-agent'] || '').slice(0, 60),
+      bytes: raw.length,
+      object: b.object,
+      entries: (b.entry || []).slice(0, 3).map((e) => ({
+        id: e.id,
+        ageMin: e.time ? Math.round((now - (e.time < 1e12 ? e.time * 1000 : e.time)) / 60000) : null,
+        keys: Object.keys(e),
+        changes: (e.changes || []).map((c) => c.field),
+        messaging: (e.messaging || []).map((ev) => ({ keys: Object.keys(ev), to: ev.recipient && ev.recipient.id, echo: !!(ev.message && ev.message.is_echo) }))
+      }))
+    }));
+    return res.status(401).end();
+  }
 
   let body = {};
   try { body = JSON.parse(raw); } catch (e) { return res.status(400).end(); }
@@ -147,6 +166,7 @@ module.exports = async (req, res) => {
       // форма события без текста переписки — видно в логах Vercel, что именно прислала Meta
       console.log('[ig] entry', JSON.stringify({
         object: body.object,
+        id: entry.id,
         keys: Object.keys(entry),
         changes: (entry.changes || []).map((c) => c.field),
         messaging: (entry.messaging || []).map((ev) => ({
