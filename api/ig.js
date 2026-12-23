@@ -155,10 +155,17 @@ module.exports = async (req, res) => {
         ageMin: e.time ? Math.round((now - (e.time < 1e12 ? e.time * 1000 : e.time)) / 60000) : null,
         keys: Object.keys(e),
         changes: (e.changes || []).map((c) => c.field),
-        messaging: (e.messaging || []).map((ev) => ({ keys: Object.keys(ev), to: ev.recipient && ev.recipient.id, echo: !!(ev.message && ev.message.is_echo) }))
+        messaging: (e.messaging || []).map((ev) => ({
+          keys: Object.keys(ev), to: ev.recipient && ev.recipient.id, echo: !!(ev.message && ev.message.is_echo),
+          // отпечаток события и его возраст: одинаковый отпечаток — Meta шлёт одно и то же повторно
+          h: crypto.createHash('sha256').update(JSON.stringify(ev)).digest('hex').slice(0, 10),
+          lagSec: ev.timestamp ? Math.round((now - ev.timestamp) / 1000) : null
+        }))
       }))
     }));
-    return res.status(401).end();
+    // событие Instagram с чужой подписью не обрабатываем, но отвечаем 200: на отказ Meta шлёт его снова и снова и съедает лимит Vercel
+    const foreign = req.headers['x-hub-signature-256'] && b.object === 'instagram';
+    return res.status(foreign ? 200 : 401).end();
   }
 
   let body = {};
