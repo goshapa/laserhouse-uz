@@ -128,7 +128,7 @@ LH.prices = {
     ]
   },
   men: {
-    /* HairBoss для мужчин: пока считает только ИИ, на сайте и в боте не показывается. Длительность студия не присылала */
+    /* HairBoss для мужчин, без DEKA. 0 минут — длительность студия не присылала, на сайте её не показываем */
     diode: [
       ['face_full', 0, 390000, null, 'm_face'], ['beard', 0, 390000, null, 'm_face'], ['cheeks', 0, 180000, null, 'm_face'],
       ['forehead', 0, 180000, null, 'm_face'], ['glabella', 0, 150000, null, 'm_face'], ['lip_m', 0, 180000, null, 'm_face'],
@@ -229,8 +229,8 @@ LH.faq = [
   {
     q: { ru: 'Сколько процедур понадобится?', uz: 'Nechta muolaja kerak bo‘ladi?' },
     a: {
-      ru: 'На Candela и DEKA — 5–7 процедур с интервалом 5–7 недель, на HairBoss — 7–10 процедур с интервалом 3–4 недели. Лазерная эпиляция делается только курсом: нужно «поймать» все волны роста волос. После каждой процедуры мастер оценивает, как уходят волосы, и говорит, сколько осталось. После курса рекомендуется 1–2 поддерживающие процедуры в год.',
-      uz: 'Candela va DEKA’da — 5–7 hafta oraliq bilan 5–7 muolaja, HairBoss’da — 3–4 hafta oraliq bilan 7–10 muolaja. Lazer epilyatsiyasi faqat kurs bilan qilinadi: tuklar o‘sishining barcha to‘lqinlarini «ushlash» kerak. Har muolajadan keyin usta natijani baholab, yana nechta qolganini aytadi. Kursdan keyin yiliga 1–2 ta qo‘llab-quvvatlovchi muolaja tavsiya etiladi.'
+      ru: 'На Candela и DEKA — 5–7 процедур с интервалом 5–7 недель, на HairBoss — 6–8 процедур с интервалом 3–4 недели. Лазерная эпиляция делается только курсом: нужно «поймать» все волны роста волос. После каждой процедуры мастер оценивает, как уходят волосы, и говорит, сколько осталось. После курса рекомендуется 1–2 поддерживающие процедуры в год.',
+      uz: 'Candela va DEKA’da — 5–7 hafta oraliq bilan 5–7 muolaja, HairBoss’da — 3–4 hafta oraliq bilan 6–8 muolaja. Lazer epilyatsiyasi faqat kurs bilan qilinadi: tuklar o‘sishining barcha to‘lqinlarini «ushlash» kerak. Har muolajadan keyin usta natijani baholab, yana nechta qolganini aytadi. Kursdan keyin yiliga 1–2 ta qo‘llab-quvvatlovchi muolaja tavsiya etiladi.'
     }
   },
   {
@@ -356,14 +356,14 @@ LH.uz = {
   for_her: 'Ayollar uchun', for_him: 'Erkaklar uchun', dev_diode: 'Diod HairBoss', dev_alex: 'Aleksandrit Candela',
   calc_selected: 'Tanlangan zonalar', calc_empty: 'Zonalarni tanlang — summa shu yerda paydo bo‘ladi',
   calc_total: 'Bir muolaja', calc_time: 'Taxminiy vaqt', calc_clear: 'Tozalash', calc_book: 'Shu zonalarga yozilish',
-  calc_note: 'Kurs: Candela va DEKA — 5–7 hafta oraliq bilan 5–7 muolaja, HairBoss — 3–4 hafta oraliq bilan 7–10 muolaja. Aktual narxni administratordan aniqlang.',
+  calc_note: 'Kurs: Candela va DEKA — 5–7 hafta oraliq bilan 5–7 muolaja, HairBoss — 3–4 hafta oraliq bilan 6–8 muolaja. Aktual narxni administratordan aniqlang.',
   min: 'daq', hour: 'soat',
   course_kicker: 'Qanday ishlaydi',
   course_title_html: 'Konsultatsiyadan<br><em>silliq teri</em>gacha',
   step1_t: 'Konsultatsiya va tanlov', step1_d: 'Usta fototip, teri va tuklarni baholaydi, apparat va parametrlarni tanlaydi.',
   step2_t: 'Muolaja', step2_d: 'Zonalarga qarab 10 daqiqadan 2 soat 30 daqiqagacha. Zamonaviy sovutish, faqat yengil iliqlik.',
   step3_t: '7–10 kunda natija', step3_d: 'Tuklar to‘kiladi, sekinroq va ingichkaroq o‘sadi.',
-  step4_t: '5–10 muolajalik kurs', step4_d: 'Candela va DEKA — 5–7 hafta oraliq bilan 5–7 muolaja, HairBoss — 3–4 hafta oraliq bilan 7–10 muolaja: lazer o‘sish bosqichidagi follikulalarni «ushlaydi».',
+  step4_t: '5–8 muolajalik kurs', step4_d: 'Candela va DEKA — 5–7 hafta oraliq bilan 5–7 muolaja, HairBoss — 3–4 hafta oraliq bilan 6–8 muolaja: lazer o‘sish bosqichidagi follikulalarni «ushlaydi».',
   step5_t: 'Qo‘llab-quvvatlash', step5_d: 'Kursdan keyin — yiliga 1–2 ta qo‘llab-quvvatlovchi muolaja.',
   growth_title: 'Har muolajadan keyin tuklar kamayadi', growth_note: 'Sxematik ko‘rinish. Natija individual.', session: 'muolaja',
   pain_kicker: 'Eng ko‘p beriladigan savol',

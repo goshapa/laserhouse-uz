@@ -232,7 +232,7 @@
       </div>
       <div class="p-pause">
         <b><strong>Свободные окошки на завтра, ${slotsDay()}</strong>Пусто — ИИ предлагает обычное время, оно чередуется по дням: 12:30 и 16:30, 12:00 и 16:00, 13:00 и 17:00. Если завтра свободно другое время, впишите его через запятую. Всё занято — напишите «нет», и строки в приветствии не будет. Действует до полуночи.</b>
-        <input class="p-input" type="text" value="${esc(slotsValue())}" placeholder="обычное время" aria-label="Свободное время на завтра" data-slots>
+        <input class="p-input" type="text" value="${esc(slotsValue())}" placeholder="обычное время" aria-label="Свободное время на завтра" style="width:200px" data-slots>
       </div>
       <div class="p-pause">
         <b><strong>Только один аккаунт Instagram</strong>Если указан логин, ИИ отвечает только ему, а в остальных чатах молчит. Пусто — отвечает всем.</b>

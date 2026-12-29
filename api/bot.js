@@ -105,11 +105,11 @@ const T = {
     no_phone_ok: 'Хорошо, администратор напишет вам здесь, в Telegram.',
 
     prices_pick: '💎 <b>Цены</b>\n\nКакой прайс показать?',
-    p_wa: 'Для неё · Candela / DEKA', p_wh: 'Для неё · HairBoss', p_ma: 'Для него · Candela',
+    p_wa: 'Для неё · Candela / DEKA', p_wh: 'Для неё · HairBoss', p_ma: 'Для него · Candela', p_mh: 'Для него · HairBoss',
     prices_note_alex: '<i>Цены за одну процедуру. Курс — 5–7 процедур с интервалом 5–7 недель.</i>',
-    prices_note_diode: '<i>Цены за одну процедуру. Курс — 7–10 процедур с интервалом 3–4 недели.</i>',
+    prices_note_diode: '<i>Цены за одну процедуру. Курс — в среднем 6–8 процедур с интервалом 3–4 недели.</i>',
     sale_note: '<i>Цены указаны с учётом скидки.</i>',
-    t_wa: 'Для неё · DEKA / Candela (александрит)', t_wh: 'Для неё · HairBoss X-Fest (диод)', t_ma: 'Для него · Candela (александрит)',
+    t_wa: 'Для неё · DEKA / Candela (александрит)', t_wh: 'Для неё · HairBoss X-Fest (диод)', t_ma: 'Для него · Candela (александрит)', t_mh: 'Для него · HairBoss X-Fest (диод)',
     sum: 'сум',
 
     branches: '📍 <b>Наши студии</b>\n\nКаждый день с 10:00 до 21:00.',
@@ -165,11 +165,11 @@ const T = {
     no_phone_ok: 'Yaxshi, administrator sizga shu yerda, Telegram’da yozadi.',
 
     prices_pick: '💎 <b>Narxlar</b>\n\nQaysi narxnomani ko‘rsatay?',
-    p_wa: 'Ayollar · Candela / DEKA', p_wh: 'Ayollar · HairBoss', p_ma: 'Erkaklar · Candela',
+    p_wa: 'Ayollar · Candela / DEKA', p_wh: 'Ayollar · HairBoss', p_ma: 'Erkaklar · Candela', p_mh: 'Erkaklar · HairBoss',
     prices_note_alex: '<i>Narxlar bir muolaja uchun. Kurs — 5–7 hafta oraliq bilan 5–7 muolaja.</i>',
-    prices_note_diode: '<i>Narxlar bir muolaja uchun. Kurs — 3–4 hafta oraliq bilan 7–10 muolaja.</i>',
+    prices_note_diode: '<i>Narxlar bir muolaja uchun. Kurs — 3–4 hafta oraliq bilan o‘rtacha 6–8 muolaja.</i>',
     sale_note: '<i>Narxlar chegirma bilan ko‘rsatilgan.</i>',
-    t_wa: 'Ayollar · DEKA / Candela (aleksandrit)', t_wh: 'Ayollar · HairBoss X-Fest (diod)', t_ma: 'Erkaklar · Candela (aleksandrit)',
+    t_wa: 'Ayollar · DEKA / Candela (aleksandrit)', t_wh: 'Ayollar · HairBoss X-Fest (diod)', t_ma: 'Erkaklar · Candela (aleksandrit)', t_mh: 'Erkaklar · HairBoss X-Fest (diod)',
     sum: 'so‘m',
 
     branches: '📍 <b>Studiyalarimiz</b>\n\nHar kuni 10:00 dan 21:00 gacha.',
@@ -293,9 +293,9 @@ function parseBook(str) {
   if (s.m === '-') s.m = '0';
   if (s.q === '-') s.q = '0';
   if (s.k === '-') s.k = '0';
-  // авто-шаги: в Самарканде одна студия, мужчинам — только Candela
+  // авто-шаги: в Самарканде одна студия, у мужчин нет DEKA
   if (s.c === 's') s.b = '3';
-  if (s.x === 'm') s.d = 'a';
+  if (s.x === 'm' && s.d === 'k') s.d = 'a';
   return s;
 }
 const packBook = (s) => BOOK_FIELDS.map((f) => s[f]).join('.');
@@ -312,7 +312,7 @@ function bookBack(s) {
   if (p.w !== '-') p.w = '-';
   else if (p.k === '1') p.k = '0';
   else if (p.g !== '-') p.g = '-';
-  else if (p.d !== '-' && p.x !== 'm') { p.d = '-'; resetZones(); }
+  else if (p.d !== '-') { p.d = '-'; resetZones(); }
   else if (p.x !== '-') { p.x = '-'; p.d = '-'; resetZones(); }
   else if (p.b !== '-' && p.c !== 's') p.b = '-';
   else { p.c = '-'; p.b = '-'; }
@@ -439,10 +439,10 @@ async function handleBook(ctx, data) {
     })));
   }
   if (s.x === '-') {
-    return show(ctx, t.book_sex, nav([[btn(t.sex_w, bookCb({ ...s, x: 'w' })), btn(t.sex_m, bookCb({ ...s, x: 'm', d: 'a' }))]]));
+    return show(ctx, t.book_sex, nav([[btn(t.sex_w, bookCb({ ...s, x: 'w' })), btn(t.sex_m, bookCb({ ...s, x: 'm' }))]]));
   }
   if (s.d === '-') {
-    return show(ctx, t.book_dev, nav(['a', 'k', 'h', 'x'].map((d) => [btn(t['dev_' + d], bookCb({ ...s, d }))])));
+    return show(ctx, t.book_dev, nav((s.x === 'm' ? ['a', 'h', 'x'] : ['a', 'k', 'h', 'x']).map((d) => [btn(t['dev_' + d], bookCb({ ...s, d }))])));
   }
   if (s.k !== '1') return zonesScreen(ctx, s, t);
   if (s.w === '-') {
@@ -536,7 +536,7 @@ async function handleCert(ctx, data) {
 /* ---------- справочные экраны ---------- */
 function priceText(kind, lang) {
   const t = T[lang];
-  const [sex, dev] = { wa: ['women', 'alex'], wh: ['women', 'diode'], ma: ['men', 'alex'] }[kind];
+  const [sex, dev] = { wa: ['women', 'alex'], wh: ['women', 'diode'], ma: ['men', 'alex'], mh: ['men', 'diode'] }[kind];
   const list = LH.prices[sex][dev];
   const out = [`💎 <b>${t['t_' + kind]}</b>`];
   let group = null;
@@ -544,7 +544,7 @@ function priceText(kind, lang) {
     if (row[4]) return (LH.sheetGroups.find((g) => g.id === row[4]) || {})[lang];
     return (LH.groups.find((g) => g.id === LH.zones[row[0]].g) || {})[lang];
   };
-  const rows = dev === 'diode'
+  const rows = dev === 'diode' && !list.some((r) => r[4])
     ? list.slice().sort((a, b) => LH.groups.findIndex((g) => g.id === LH.zones[a[0]].g) - LH.groups.findIndex((g) => g.id === LH.zones[b[0]].g))
     : list;
   rows.forEach((row) => {
@@ -569,7 +569,7 @@ async function handleMenu(ctx, data) {
         return show(ctx, priceText(arg, ctx.lang), [[btn(t.b_book, `B:${l}`)], [back('prices'), ...homeRow(l)]]);
       }
       return show(ctx, t.prices_pick, [
-        [btn(t.p_wa, `m:${l}:prices:wa`)], [btn(t.p_wh, `m:${l}:prices:wh`)], [btn(t.p_ma, `m:${l}:prices:ma`)],
+        [btn(t.p_wa, `m:${l}:prices:wa`)], [btn(t.p_wh, `m:${l}:prices:wh`)], [btn(t.p_ma, `m:${l}:prices:ma`)], [btn(t.p_mh, `m:${l}:prices:mh`)],
         homeRow(l)
       ]);
 

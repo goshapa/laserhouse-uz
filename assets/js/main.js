@@ -13,7 +13,7 @@
       hint_included: '«Всё тело» уже включает остальные выбранные зоны',
       other_device: 'На {device} эти же зоны — {sum}',
       dev_alex_case: 'Candela', dev_diode_case: 'HairBoss',
-      men_note: 'Мужская лазерная эпиляция — на Candela GentleLase Pro-U. Цены указаны с учётом скидки.',
+      men_note: 'Мужская лазерная эпиляция — на Candela GentleLase Pro-U и HairBoss X-Fest. Цены указаны с учётом скидки.',
       no_discount: 'Без скидки', you_save: 'выгода',
       sale_note: 'Цены указаны с учётом скидки.',
       quiz: {
@@ -29,7 +29,7 @@
       hint_included: '«Butun tana» boshqa tanlangan zonalarni ham o‘z ichiga oladi',
       other_device: 'Shu zonalar {device} apparatida — {sum}',
       dev_alex_case: 'Candela', dev_diode_case: 'HairBoss',
-      men_note: 'Erkaklar lazer epilyatsiyasi — Candela GentleLase Pro-U’da. Narxlar chegirma bilan ko‘rsatilgan.',
+      men_note: 'Erkaklar lazer epilyatsiyasi — Candela GentleLase Pro-U va HairBoss X-Fest’da. Narxlar chegirma bilan ko‘rsatilgan.',
       no_discount: 'Chegirmasiz', you_save: 'foyda',
       sale_note: 'Narxlar chegirma bilan ko‘rsatilgan.',
       quiz: {
@@ -204,7 +204,8 @@
     const map = priceMap(calc.sex, calc.device);
     const keys = [...calc.selected].filter((k) => map.has(k));
     const total = keys.reduce((s, k) => s + map.get(k)[2], 0);
-    const mins = keys.reduce((s, k) => s + map.get(k)[1], 0);
+    // у части мужских зон время не указано — тогда общее время не показываем
+    const mins = keys.every((k) => map.get(k)[1]) ? keys.reduce((s, k) => s + map.get(k)[1], 0) : 0;
 
     $('.js-count-sel').textContent = keys.length;
     $('.js-sel-chips').innerHTML = keys.map((k) => `<li>${zoneName(k)}<button type="button" data-key="${k}" aria-label="×">✕</button></li>`).join('');
@@ -267,12 +268,12 @@
 
   function setSeg(name, val) {
     calc[name] = val;
-    // мужской прайс есть только на Candela
-    if (name === 'sex' && val === 'men') calc.device = 'alex';
-    if (name === 'device' && val !== 'alex' && calc.sex === 'men') calc.sex = 'women';
+    // мужской прайс — Candela и HairBoss, без DEKA
+    if (name === 'sex' && val === 'men' && calc.device === 'deka') calc.device = 'alex';
+    if (name === 'device' && val === 'deka' && calc.sex === 'men') calc.sex = 'women';
     markSeg('sex');
     markSeg('device');
-    $$('.seg[data-seg="device"] .seg__btn').forEach((b) => { b.hidden = calc.sex === 'men' && b.dataset.val !== 'alex'; });
+    $$('.seg[data-seg="device"] .seg__btn').forEach((b) => { b.hidden = calc.sex === 'men' && b.dataset.val === 'deka'; });
     const list = currentList();
     if (calc.filter !== 'all' && !list.some((r) => groupOf(r) === calc.filter)) calc.filter = 'all';
     updateSegs();
