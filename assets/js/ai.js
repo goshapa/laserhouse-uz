@@ -204,6 +204,11 @@
     </div>`;
   }
 
+  /* окошки действуют, только если записаны на завтра по Ташкенту (UTC+5) */
+  const tomorrow = () => new Date(Date.now() + (5 + 24) * 3600 * 1000);
+  const slotsDay = () => tomorrow().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const slotsValue = () => { const s = S.settings.slots; return s && s.date === tomorrow().toISOString().slice(0, 10) ? s.times.join(', ') || 'нет' : ''; };
+
   function viewOverview(v) {
     const active = S.rules.filter((r) => !r.off).length;
     const sections = splitScript(S.prompts.script).length;
@@ -224,6 +229,10 @@
         <b><strong>Пауза после живого ответа</strong>Если администратор сам ответил клиенту или ИИ позвал администратора, ИИ молчит в этом чате столько часов.</b>
         <input class="p-input" type="number" min="1" max="168" value="${S.settings.pauseHours}" aria-label="Пауза в часах" data-pause>
         <span class="muted">часов</span>
+      </div>
+      <div class="p-pause">
+        <b><strong>Свободные окошки на завтра, ${slotsDay()}</strong>Пусто — ИИ предлагает обычное время, оно чередуется по дням: 12:30 и 16:30, 12:00 и 16:00, 13:00 и 17:00. Если завтра свободно другое время, впишите его через запятую. Всё занято — напишите «нет», и строки в приветствии не будет. Действует до полуночи.</b>
+        <input class="p-input" type="text" value="${esc(slotsValue())}" placeholder="обычное время" aria-label="Свободное время на завтра" data-slots>
       </div>
       <div class="p-pause">
         <b><strong>Только один аккаунт Instagram</strong>Если указан логин, ИИ отвечает только ему, а в остальных чатах молчит. Пусто — отвечает всем.</b>
@@ -253,6 +262,11 @@
       const input = $('[data-reset-login]', v);
       const r = await act(() => api('chat.reset', { username: input.value }), 'Память чата очищена');
       if (r) { input.value = ''; loadPaused(v); }
+    };
+    $('[data-slots]', v).onchange = async (e) => {
+      const r = await act(() => api('settings', { patch: { slots: e.target.value } }), e.target.value.trim() ? 'Окошки на завтра сохранены' : 'ИИ предлагает обычное время');
+      if (r) S.settings = r.settings;
+      e.target.value = slotsValue();
     };
     $('[data-ig-only]', v).onchange = async (e) => {
       const r = await act(() => api('settings', { patch: { igOnly: e.target.value } }), e.target.value.trim() ? 'ИИ отвечает только этому аккаунту' : 'ИИ отвечает всем');
@@ -494,7 +508,7 @@
 
   /* ---------- история ---------- */
   /* ---------- переписки Instagram: что писал клиент и что ответил ИИ ---------- */
-  const PHOTO_NAME = { 'women-candela-deka': 'Прайс Candela / DEKA', 'women-hairboss': 'Прайс HairBoss', 'men-candela': 'Мужской прайс Candela', 'deka-complex': 'Комплексы DEKA', phototypes: 'Фототипы кожи' };
+  const PHOTO_NAME = { women: 'Женский прайс', men: 'Мужской прайс', 'women-candela-deka': 'Прайс Candela / DEKA', 'women-hairboss': 'Прайс HairBoss', 'men-candela': 'Мужской прайс Candela', 'deka-complex': 'Комплексы DEKA', phototypes: 'Фототипы кожи' };
   function chatBubbles(text) {
     return String(text).split(/^\s*===\s*$/m).flatMap((chunk) => chunk.split(/(\[\[photo:[\w-]+\]\])/)).map((piece) => {
       const ph = piece.match(/^\[\[photo:([\w-]+)\]\]$/);

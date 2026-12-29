@@ -26,79 +26,91 @@ const SCRIPT = SCRIPT_MD.slice(SCRIPT_MD.indexOf('## 1. '), SCRIPT_MD.indexOf('#
 const OPEN_QUESTIONS = SCRIPT_MD.slice(SCRIPT_MD.indexOf('## Нужно уточнить')).split('\n')
   .filter((l) => l.startsWith('- [ ] ')).map((l) => l.slice(6).replace(/\*\*/g, ''));
 
-/* точный текст студии на запрос прайса по аппарату */
-const DEVICE_PRICE_RU = `Благодарим за интерес к нашей студии.
-Мы работаем только на аппаратах премиум-класса, которые обеспечивают комфорт и видимый результат уже после первых процедур:
+/* раздел 1.1 скрипта: женский прайс и первый контакт */
+const DEVICE_PRICE_RU = `Спасибо за интерес к Laser House.
 
-🇺🇸 CANDELA Gentle Lase Pro-U (2026) — александритовый лазер, эталон эпиляции.
-Курс: 5–7 процедур с интервалом 5–7 недель.
-— Для светлой кожи и всех типов волос.
-— Охлаждение снижает болевые ощущения.
+🇺🇸 CANDELA, александрит
+Курс: 5–7 процедур, раз в 5–7 недель
 
-🇮🇹 DEKA MOTUS PRO — александритовый и неодимовый лазеры, технология Moveo.
-Курс: 5–7 процедур с интервалом 5–7 недель.
-— Режим под разные типы кожи, в том числе смуглую.
-— Охлаждаемый сапфировый наконечник.
+🇮🇹 DEKA MOTUS PRO, александрит
+Курс: 5–7 процедур, раз в 5–7 недель
 
-🇩🇪 HAIR BOSS X-FEST — диодный лазер нового поколения.
-Курс: 7–10 процедур с интервалом 3–4 недели.
-— Для всех типов кожи, включая загорелую.
-— Работает быстро, современное охлаждение.
+🇩🇪 HAIR BOSS X-FEST, диод
+Курс: в среднем 6–8 процедур, раз в 3–4 недели
+Цена за визит ниже, подходит и для загорелой кожи
 
-🎥 Видео: instagram.com/reel/De4P3-eMO0b
+Глубокое бикини + подмышки: Candela или DEKA 700 000, диод 520 000 сум.
 
-💎 Прайс ниже. Процедуры проводят сертифицированные специалисты с индивидуальной настройкой под ваш тип кожи и волос.`;
+📍 ул. Нукус, 72/2 (посольство России)
+📍 Ц-1, Буюк Ипак Йули, 13 (кафе Бибигон)
 
-const DEVICE_PRICE_UZ = `Studiyamizga qiziqish bildirganingiz uchun rahmat.
-Biz faqat premium-klass uskunalarda ishlaymiz, ular qulaylik va ko‘rinadigan natijani dastlabki muolajalardanoq ta’minlaydi:
+💎 Весь прайс ниже 👇
+[[photo:women-ru]]
+Какие зоны вас интересуют? 😊`;
 
-🇺🇸 CANDELA Gentle Lase Pro-U (2026) — aleksandrit lazer, epilyatsiya etaloni.
-Kurs: 5–7 muolaja, 5–7 hafta oraliqda.
-— Och teri va tukning barcha turlari uchun.
-— Sovutish tizimi og‘riqni kamaytiradi.
+const DEVICE_PRICE_UZ = `Laser House’ga qiziqish bildirganingiz uchun rahmat.
 
-🇮🇹 DEKA MOTUS PRO — aleksandrit va neodim lazerlar, Moveo texnologiyasi.
-Kurs: 5–7 muolaja, 5–7 hafta oraliqda.
-— Rejim turli teri turlariga, jumladan qoramtir teriga ham moslanadi.
-— Sovutiladigan safir nasadka.
+🇺🇸 CANDELA, aleksandrit
+Kurs: 5–7 protsedura, har 5–7 haftada
 
-🇩🇪 HAIR BOSS X-FEST — yangi avlod diod lazeri.
-Kurs: 7–10 muolaja, 3–4 hafta oraliqda.
-— Barcha teri turlari, jumladan qoraygan teri uchun.
-— Tez ishlaydi, zamonaviy sovutish.
+🇮🇹 DEKA MOTUS PRO, aleksandrit
+Kurs: 5–7 protsedura, har 5–7 haftada
 
-🎥 Video: instagram.com/reel/De4P3-eMO0b
+🇩🇪 HAIR BOSS X-FEST, diod
+Kurs: o‘rtacha 6–8 protsedura, har 3–4 haftada
+Bir tashrif narxi arzonroq, qoraygan teriga ham mos
 
-💎 Narxlar quyida. Muolajalarni sertifikatlangan mutaxassislar teringiz va tuklaringiz turiga individual sozlab o‘tkazadi.`;
+Chuqur bikini + qo‘ltiq osti: Candela yoki DEKA 700 000, diod 520 000 so‘m.
 
-/* Instagram, раздел 1.2 скрипта: первый контакт для мужчин */
-const MEN_INTRO_RU = `Мы работаем на оригинальной Candela Gentle Pro-U (США) 🇺🇸 — это золотой стандарт лазерной эпиляции во всём мире, аппарат, который лучше всего подходит именно для плотных и жёстких мужских волос.
+📍 Nukus ko‘chasi, 72/2 (Rossiya elchixonasi)
+📍 Ts-1, Buyuk Ipak Yo‘li, 13 (Bibigon kafesi)
 
-Эффект:
-— волосы становятся тоньше уже после 1 процедуры
-— в среднем требуется 5–7 сеансов
-— процедура занимает 10–20 минут
-— мощная система охлаждения снижает чувствительность и делает процесс комфортным
+💎 To‘liq narxlar quyida 👇
+[[photo:women-uz]]
+Sizni qaysi zonalar qiziqtiradi? 😊`;
 
-Самые популярные зоны у мужчин:
-— контур бороды
-— шея
-— глубокое бикини (интим зона)
-— подмышки`;
+/* раздел 1.2 скрипта: первый контакт для мужчин */
+const MEN_INTRO_RU = `Спасибо за интерес к Laser House.
 
-const MEN_INTRO_UZ = `Biz asl Candela Gentle Pro-U (AQSh) 🇺🇸 dan foydalanamiz — butun dunyo bo‘ylab lazer epilyatsiyasi uchun oltin standart, qalin va dag‘al erkaklar tuklari uchun eng mos keladigan qurilma.
+🇺🇸 CANDELA, александрит
+Курс: 5–7 процедур, раз в 5–7 недель
 
-Ta’siri:
-— bitta muolajadan keyin tuklar yupqalashadi
-— o‘rtacha 5–7 seans talab qilinadi
-— muolaja 10–20 daqiqa davom etadi
-— kuchli sovutish tizimi sezgirlikni pasaytiradi va jarayonni qulay qiladi
+🇩🇪 HAIR BOSS X-FEST, диод
+Курс: в среднем 6–8 процедур, раз в 3–4 недели
+Подходит и для загорелой кожи
 
-Erkaklar uchun eng mashhur sohalar:
-— soqol konturi
-— bo‘yin
-— chuqur bikini sohasi (intim soha)
-— qo‘ltiq osti`;
+Глубокое бикини: Candela 490 000, диод 400 000 сум
+Межъягодичная зона тоже входит в глубокое бикини.
+Подмышки: 250 000 сум на обоих аппаратах
+Всё тело: Candela 2 950 000, диод 2 000 000 сум
+
+📍 ул. Нукус, 72/2 (посольство России)
+📍 Ц-1, Буюк Ипак Йули, 13 (кафе Бибигон)
+
+Весь прайс ниже 👇
+[[photo:men-ru]]
+Какие зоны вас интересуют? 😊`;
+
+const MEN_INTRO_UZ = `Laser House’ga qiziqish bildirganingiz uchun rahmat.
+
+🇺🇸 CANDELA, aleksandrit
+Kurs: 5–7 protsedura, har 5–7 haftada
+
+🇩🇪 HAIR BOSS X-FEST, diod
+Kurs: o‘rtacha 6–8 protsedura, har 3–4 haftada
+Qoraygan teriga ham mos
+
+Chuqur bikini: Candela 490 000, diod 400 000 so‘m
+Dumbalararo soha ham chuqur bikiniga kiradi.
+Qo‘ltiq osti: ikkala apparatda ham 250 000 so‘m
+Butun tana: Candela 2 950 000, diod 2 000 000 so‘m
+
+📍 Nukus ko‘chasi, 72/2 (Rossiya elchixonasi)
+📍 Ts-1, Buyuk Ipak Yo‘li, 13 (Bibigon kafesi)
+
+To‘liq narxlar quyida 👇
+[[photo:men-uz]]
+Sizni qaysi zonalar qiziqtiradi? 😊`;
 
 /* Скрипт, раздел 1.5: первое сообщение клиента из рекламы DEKA MOTUS PRO */
 const DEKA_INTRO_RU = `Добрый день 💌 Спасибо за интерес к DEKA.
@@ -113,7 +125,7 @@ Laser House’da endi Italiyaning eng so‘nggi DEKA MOTUS PRO apparati mavjud: 
 
 Hozir narxlar va komplekslarni yuboramiz.`;
 
-/* Скрипт, раздел 1.1 ③: филиалы — шаг серии первого контакта (у мужчин тот же текст) */
+/* Скрипт, раздел 1.5: филиалы — для серии рекламы DEKA, в остальных приветствиях адреса уже в тексте */
 const BRANCHES_RU = `Доступны два филиала:
 
 📍 Мирабадский район
@@ -137,7 +149,11 @@ Buyuk Ipak yo‘li massivi, 13
 /* разбор ответа модели: «===» отделяет сообщения, [[photo:ключ]] — фото на этом месте */
 function toParts(answer, photoUrl) {
   const parts = [];
-  for (const chunk of String(answer).split(/^\s*===\s*$/m)) {
+  // в старых переписках и ответах модели могут встретиться метки прежних фото — вместо них новые, где все аппараты на одном листе
+  const text = String(answer).replace(/\[\[photo:women-(?:candela-deka|hairboss)-(ru|uz)\]\]/g, '[[photo:women-$1]]')
+    .replace(/\[\[photo:men-candela-(ru|uz)\]\]/g, '[[photo:men-$1]]')
+    .replace(/(\[\[photo:(?:wo)?men-(?:ru|uz)\]\])(\s*\1)+/g, '$1');
+  for (const chunk of text.split(/^\s*===\s*$/m)) {
     for (const piece of chunk.split(/(\[\[photo:[\w-]+\]\])/)) {
       const photo = piece.match(/^\[\[photo:([\w-]+)\]\]$/);
       if (photo) {
@@ -200,12 +216,12 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const money = (n) => Number(n).toLocaleString('ru-RU').replace(/ /g, ' ');
 
   // одна зона под разными ключами в прайсах аппаратов: модель может выбрать любой
-  const ZONE_ALIASES = { lip: 'lip_m', lip_m: 'lip', bikini_deep: 'bikini_deep_m', bikini_deep_m: 'bikini_deep', bikini_classic: 'bikini_deep_m' }; // у мужчин бикини только одно
+  const ZONE_ALIASES = { lip: 'lip_m', lip_m: 'lip', bikini_deep: 'bikini_deep_m', bikini_deep_m: 'bikini_deep', bikini_classic: 'bikini_deep_m', decollete: 'between_breasts' }; // у мужчин бикини только одно
 
   /* блок расчёта в формате студии: заголовок аппарата со стрелкой, «Зона – цена», пустая строка и «Итог» */
   const PRICE_HEAD = {
-    ru: { women: { candela_deka: 'АЛЕКСАНДРИТ КАНДЕЛА / ДЕКА ⤵️', hairboss: 'ДИОД ⤵️' }, men: { candela_deka: 'АЛЕКСАНДРИТ КАНДЕЛА ⤵️' }, deka: 'АЛЕКСАНДРИТ ДЕКА ⤵️', total: 'Итог' },
-    uz: { women: { candela_deka: 'ALEKSANDRIT CANDELA / DEKA ⤵️', hairboss: 'DIOD ⤵️' }, men: { candela_deka: 'ALEKSANDRIT CANDELA ⤵️' }, deka: 'ALEKSANDRIT DEKA ⤵️', total: 'Jami' }
+    ru: { women: { candela_deka: 'АЛЕКСАНДРИТ КАНДЕЛА / ДЕКА ⤵️', hairboss: 'ДИОД ⤵️' }, men: { candela_deka: 'АЛЕКСАНДРИТ КАНДЕЛА ⤵️', hairboss: 'ДИОД ⤵️' }, deka: 'АЛЕКСАНДРИТ ДЕКА ⤵️', total: 'Итог' },
+    uz: { women: { candela_deka: 'ALEKSANDRIT CANDELA / DEKA ⤵️', hairboss: 'DIOD ⤵️' }, men: { candela_deka: 'ALEKSANDRIT CANDELA ⤵️', hairboss: 'DIOD ⤵️' }, deka: 'ALEKSANDRIT DEKA ⤵️', total: 'Jami' }
   };
 
   /* комплексы DEKA MOTUS PRO с фото deka-complex: цена действует при точном совпадении зон, бикини любое */
@@ -226,7 +242,6 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const dekaComplex = (zones) => (DEKA_COMPLEXES.find(([set]) => zoneSet(set) === zoneSet(zones)) || [])[1];
 
   function priceQuote({ sex, device, zones, lang }, deka) {
-    if (sex === 'men' && device !== 'candela_deka') return 'Для мужчин работает только Candela — посчитай на candela_deka.';
     const L = lang === 'uz' ? 'uz' : 'ru';
     const list = (LH.prices[sex] || {})[DEVICES[device]] || [];
     const lines = [];
@@ -269,7 +284,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
 - Называй только настоящую цену. Старую (зачёркнутую) цену и длительность процедуры не пиши.
 - Расчёт цен вставляй ровно так, как его вернул price_quote: блок аппарата целиком, не меняя строки, тире, пробелы и стрелку. Если считала на двух аппаратах, сначала блок Candela/DEKA, потом диод, между блоками две пустые строки. Перед блоками и после них можно короткую фразу или вопрос. Строку «служебно» клиенту не отправляй.
 - Зоны нет в прайсе одного аппарата — проверь price_quote на другом, прежде чем сказать, что её нет.
-- С мужчинами только Candela. Как только понятно, что пишет мужчина (сам сказал, пишет о себе в мужском роде, мужское имя, спрашивает про бороду и т. п.), говори только о Candela и мужском прайсе: DEKA, HairBoss и женские цены не упоминай.
+- Мужчинам два аппарата: Candela (в price_quote это candela_deka) и диод HairBoss. Как только понятно, что пишет мужчина (сам сказал, пишет о себе в мужском роде, мужское имя, спрашивает про бороду и т. п.), говори только о мужских ценах и мужском прайсе. DEKA и женские цены мужчинам не упоминай. Если мужчина не выбрал аппарат — дай цену и на Candela, и на диоде.
 - Если в переписке нет намёка на мужской пол, считай и отправляй женские цены и женский прайс. Не спрашивай, для кого процедура.`,
 
     scope: `Ты консультируешь только по двум студиям в Ташкенте. Сам не упоминай Самарканд и другие города. Если клиент прямо спросит про Самарканд, коротко ответь, что здесь консультируют по студиям в Ташкенте, а у самаркандского филиала свой Instagram.`,
@@ -286,7 +301,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
 - Отвечай на языке клиента: русский или узбекский (латиница). Узбекские названия зон и аппаратов — как в ключах зон ниже.
 - Если девушка не выбрала аппарат — дай цену и на Candela/DEKA, и на HairBoss.
 - Клиент назвал бикини и не сказал какое: не спрашивай, сразу считай и записывай глубокое (bikini_deep). Классическое (bikini_classic) — только если клиент сам написал, что классическое. Другие зоны не уточняй: руки и ноги считай полностью, усики и усы — это верхняя губа.
-- Если клиент просит прайс или все цены — отправь фото и коротко подпиши, весь прайс текстом не перечисляй. Девушке: [[photo:women-candela-deka-ru]] и [[photo:women-hairboss-ru]], мужчине: [[photo:men-candela-ru]]. Клиенту на узбекском — те же метки с окончанием -uz.
+- Если клиент просит прайс или все цены — отправь фото и коротко подпиши, весь прайс текстом не перечисляй. Девушке: [[photo:women-ru]], мужчине: [[photo:men-ru]] (все аппараты на одном фото). Клиенту на узбекском — [[photo:women-uz]] и [[photo:men-uz]].
 
 Запись:
 - Ты сам не записываешь клиента на конкретное время и не подтверждаешь, что время свободно: расписания у тебя нет.
@@ -360,7 +375,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const systemIg = (p = DEFAULTS) => `${p.ig}\n\n${p.pricing}\n\n${p.scope}\n${FIXED}\n\n# Скрипт\n${p.script}\n\n${zonesBlock}`;
 
   /* фото из скрипта лежат на сайте: метка [[photo:ключ]] → assets/img/prices/ключ.jpg */
-  const PHOTOS = ['women-candela-deka-ru', 'women-candela-deka-uz', 'women-hairboss-ru', 'women-hairboss-uz', 'men-candela-ru', 'men-candela-uz', 'deka-complex-ru', 'deka-complex-uz', 'phototypes'];
+  const PHOTOS = ['women-ru', 'women-uz', 'men-ru', 'men-uz', 'deka-complex-ru', 'deka-complex-uz', 'phototypes'];
   const photoUrl = (key) => (PHOTOS.includes(key) ? `https://laserhouse.uz/assets/img/prices/${key}.jpg` : null);
 
   /* приветствие по времени в Ташкенте (UTC+5), без минут — иначе кэш истории сбрасывался бы каждую минуту */
@@ -379,7 +394,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
         additionalProperties: false,
         properties: {
           sex: { type: 'string', enum: ['women', 'men'] },
-          device: { type: 'string', enum: ['candela_deka', 'hairboss'], description: 'candela_deka — Candela и DEKA (одни цены), hairboss — HairBoss X-Fest (только женщины)' },
+          device: { type: 'string', enum: ['candela_deka', 'hairboss'], description: 'candela_deka — Candela и DEKA (одни цены; мужчинам только Candela), hairboss — диод HairBoss X-Fest' },
           zones: { type: 'array', items: { type: 'string', enum: ZONE_KEYS }, description: 'Ключи зон из раздела «Ключи зон для price_quote»' },
           lang: { type: 'string', enum: ['ru', 'uz'], description: 'Язык клиента: uz — узбекский, ru — все остальные' }
         },
@@ -427,7 +442,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
 
   /* ---------- настройки из панели /ai: переключатели каналов и пауза (отдельный короткий ключ) ---------- */
   const SETTINGS = 'ai:settings';
-  const settingsDefaults = () => ({ tgEnabled: true, igEnabled: true, igModel: false, igOnly: '', pauseHours: Number(process.env.AI_PAUSE_HOURS) || 12 });
+  const settingsDefaults = () => ({ tgEnabled: true, igEnabled: true, igModel: false, igOnly: '', slots: { date: '', times: [] }, pauseHours: Number(process.env.AI_PAUSE_HOURS) || 12 });
   const getSettings = async () => ({ ...settingsDefaults(), ...((await store.get(SETTINGS)) || {}) });
   async function setSettings(patch) {
     const next = await getSettings();
@@ -435,6 +450,13 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     if (patch.igEnabled !== undefined) next.igEnabled = !!patch.igEnabled;
     if (patch.igModel !== undefined) next.igModel = !!patch.igModel;
     if (patch.igOnly !== undefined) next.igOnly = String(patch.igOnly).trim().replace(/^@/, '').toLowerCase();
+    if (patch.slots !== undefined) { // своё время на завтра вместо обычного: действует один день. «нет» — завтра всё занято
+      const raw = String(patch.slots).trim();
+      const times = [...new Set((raw.match(/\d{1,2}[:.]\d{2}/g) || []).map((x) => x.replace('.', ':').padStart(5, '0')))].sort();
+      const none = /^(нет|-|—)$/i.test(raw);
+      if (raw && !none && (!times.length || times.length > 6 || times.some((x) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(x)))) throw panelError('Укажите время через запятую, например 12:00, 16:00 (не больше шести), или слово «нет».');
+      next.slots = { date: raw ? tomorrow() : '', times };
+    }
     if (patch.pauseHours !== undefined) {
       const h = Number(patch.pauseHours);
       if (!Number.isInteger(h) || h < 1 || h > 168) throw panelError('Пауза — целое число часов от 1 до 168.');
@@ -442,6 +464,23 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     }
     await store.set(SETTINGS, next);
     return next;
+  }
+  /* завтрашняя дата в Ташкенте (UTC+5) */
+  const tomorrow = () => new Date(Date.now() + (5 + 24) * 3600 * 1000).toISOString().slice(0, 10);
+  /* Окошки на завтра. Студия держит эти пары времени и чередует их по дню недели, когда пишет клиент: пн, вт, ср и так далее.
+     Если на завтра в панели указано своё время или «нет», действует оно. */
+  const SLOT_PAIRS = [['12:30', '16:30'], ['12:00', '16:00'], ['13:00', '17:00']];
+  const SLOT_WEEK = [1, 0, 1, 2, 0, 1, 2]; // вс, пн, вт, ср, чт, пт, сб: два дня подряд одно время не повторяется
+  const freeSlots = async () => {
+    const { slots } = await getSettings();
+    if (slots && slots.date === tomorrow()) return slots.times;
+    return SLOT_PAIRS[SLOT_WEEK[new Date(Date.now() + 5 * 3600 * 1000).getUTCDay()]];
+  };
+  function slotLine(times, uz) {
+    if (!times || !times.length) return '';
+    const list = (and, before) => times.map((x) => before + x).join(', ').replace(/, ([^,]*)$/, ` ${and} $1`);
+    if (uz) return times.length > 1 ? `\n\nErtaga bo‘sh vaqtlar qoldi: soat ${list('va', '')}. Sizga qaysi vaqt qulay?` : `\n\nErtaga bo‘sh vaqt qoldi: soat ${times[0]}. Bu vaqt sizga qulaymi?`;
+    return times.length > 1 ? `\n\nНа завтра остались свободные окошки: ${list('и', 'в ')}. Какое время вам удобнее?` : `\n\nНа завтра осталось свободное окошко: в ${times[0]}. Вам удобно это время?`;
   }
   const pauseHours = async () => (await getSettings()).pauseHours;
   /* логин единственного аккаунта Instagram, которому отвечает ИИ; пусто — отвечает всем */
@@ -627,52 +666,43 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     return 'Неизвестный инструмент.';
   }
 
-  /* «Отправьте прайс на … HAIR BOSS / CANDELA/DEKA» — точный текст студии и оба женских прайса, без модели.
+  /* «Отправьте прайс на … HAIR BOSS / CANDELA/DEKA» — точный текст студии и женский прайс, без модели.
      Прайс уже отправляли в этом чате — решает модель по правилу о повторном прайсе. */
-  function devicePriceAnswer(text, history) {
+  function devicePriceAnswer(text, history, slots) {
     if (!/прайс|prays|narxlar/i.test(text) || !/hair\s*boss|диод|diod|candela|кандел|deka|дека|александрит|aleksandrit/i.test(text)) return null;
-    if (/мужск|мужчин|парн|erkak/i.test(text)) return null;
+    if (/мужск|мужчин|парн|эркак|erkak/i.test(text)) return null;
     if (history.some((m) => String(m.content).includes('[[photo:women-'))) return null;
     const uz = !/[а-яё]/i.test(text);
-    return uz
-      ? `💌 Assalomu alaykum!\n\n${DEVICE_PRICE_UZ}\n[[photo:women-candela-deka-uz]]\n[[photo:women-hairboss-uz]]`
-      : `💌 ${greeting()}\n\n${DEVICE_PRICE_RU}\n[[photo:women-candela-deka-ru]]\n[[photo:women-hairboss-ru]]`;
+    return (uz ? `💌 Assalomu alaykum! ${DEVICE_PRICE_UZ}` : `💌 ${greeting()} ${DEVICE_PRICE_RU}`) + slotLine(slots, uz);
   }
 
   /* Instagram: серия первого контакта всегда из кода. Модель решает только, нужна ли она, меткой [[series]] */
   const igDoneKey = (id) => `ai:done:ig:${id}`;
-  const PRICE_ASK = {
-    ru: { zones: 'Какие зоны Вас интересуют?', before: 'Вы ранее пользовались услугами лазерной эпиляции?' },
-    uz: { zones: 'Qaysi sohalarni lazer epilyatsiya qildirmoqchisiz?', before: 'Siz ilgari lazer epilyatsiyasi xizmatlaridan foydalanganmisiz?' }
-  };
+  const PRICE_ASK = { ru: 'Какие зоны вас интересуют?', uz: 'Sizni qaysi zonalar qiziqtiradi?' };
   const IG_DONE_TTL = 10 * 365 * 24 * 3600;
 
   /* кнопка рекламы DEKA MOTUS PRO. У общей рекламы в кнопке есть Candela или Hair Boss — у неё обычная серия */
   const isDekaAd = (text) => /deka\s*motus/i.test(text) && !/candela|кандел|hair\s*boss/i.test(text);
   const dekaChat = (history) => history.some((m) => String(m.content).includes('[[photo:deka-complex-'));
 
-  function igFirstContact(text, men) {
+  function igFirstContact(text, men, slots) {
     const uz = !/[а-яё]/i.test(text) && /[a-z]/i.test(text);
-    if (men || /мужск|мужчин|парен|парн|бород|erkak|soqol/i.test(text)) {
-      return uz
-        ? `Assalomu alaykum!\n\n${MEN_INTRO_UZ}\n[[photo:men-candela-uz]]\n===\n${BRANCHES_UZ}\n===\nQaysi sohalarni lazer epilyatsiya qildirmoqchisiz?`
-        : `${greeting()}\n\n${MEN_INTRO_RU}\n[[photo:men-candela-ru]]\n===\n${BRANCHES_RU}\n===\nКакие зоны Вас интересуют?`;
+    if (men || /мужск|мужчин|парен|парн|бород|эркак|erkak|soqol/i.test(text)) {
+      return (uz ? `Assalomu alaykum! ${MEN_INTRO_UZ}` : `${greeting()} ${MEN_INTRO_RU}`) + slotLine(slots, uz);
     }
     if (isDekaAd(text)) {
       return uz
-        ? `${DEKA_INTRO_UZ}\n[[photo:women-candela-deka-uz]]\n[[photo:deka-complex-uz]]\n===\n${BRANCHES_UZ}\n===\nQaysi sohalar sizni qiziqtirmoqda?`
-        : `${DEKA_INTRO_RU}\n[[photo:women-candela-deka-ru]]\n[[photo:deka-complex-ru]]\n===\n${BRANCHES_RU}\n===\nКакие зоны вас интересуют?`;
+        ? `${DEKA_INTRO_UZ}\n[[photo:women-uz]]\n[[photo:deka-complex-uz]]\n===\n${BRANCHES_UZ}\n===\nQaysi sohalar sizni qiziqtirmoqda?`
+        : `${DEKA_INTRO_RU}\n[[photo:women-ru]]\n[[photo:deka-complex-ru]]\n===\n${BRANCHES_RU}\n===\nКакие зоны вас интересуют?`;
     }
-    return uz
-      ? `💌 Assalomu alaykum!\n\n${DEVICE_PRICE_UZ}\n[[photo:women-candela-deka-uz]]\n[[photo:women-hairboss-uz]]\n===\n${BRANCHES_UZ}\n===\n${PRICE_ASK.uz.before}`
-      : `💌 ${greeting()}\n\n${DEVICE_PRICE_RU}\n[[photo:women-candela-deka-ru]]\n[[photo:women-hairboss-ru]]\n===\n${BRANCHES_RU}\n===\n${PRICE_ASK.ru.before}`;
+    return (uz ? `💌 Assalomu alaykum! ${DEVICE_PRICE_UZ}` : `💌 ${greeting()} ${DEVICE_PRICE_RU}`) + slotLine(slots, uz);
   }
 
   /* метка серии от модели → текст серии; серия возможна только первым сообщением, иначе ответа нет и зовём администратора */
-  function igExpand(answer, text, isFirst, menAd) {
+  function igExpand(answer, text, isFirst, menAd, slots) {
     const m = String(answer).match(/\[\[series(:men)?\]\]/);
     if (!m) return answer;
-    return isFirst ? igFirstContact(text, !!m[1] || !!menAd) : '';
+    return isFirst ? igFirstContact(text, !!m[1] || !!menAd, slots) : '';
   }
 
   /* Повторный прайс в Instagram: меньше часа после прошлого — не отправляем, позже — весь прайс заново.
@@ -680,7 +710,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const priceKey = (id) => `ai:price:ig:${id}`;
   const PRICE_TTL = 30 * 24 * 3600;
   const PRICE_HOUR = 3600 * 1000;
-  const PRICE_TAG = /\[\[photo:(women-candela-deka|women-hairboss|men-candela|deka-complex)-(ru|uz)\]\]/;
+  const PRICE_TAG = /\[\[photo:(women|women-candela-deka|women-hairboss|men|men-candela|deka-complex)-(ru|uz)\]\]/;
   const PRICE_TAGS = new RegExp(PRICE_TAG.source, 'g');
   const PRICE_ABOVE = { ru: 'Прайс уже отправлен выше в переписке.', uz: 'Narxlar ro‘yxati yuqorida, yozishmada yuborilgan.' };
 
@@ -710,31 +740,28 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     const first = String(answer).match(PRICE_TAG);
     if (!first) return answer;
     const lang = first[2];
-    if (men && first[1] !== 'men-candela' && !(ago != null && ago < PRICE_HOUR)) {
+    if (men && !first[1].startsWith('men') && !(ago != null && ago < PRICE_HOUR)) {
       let done = false;
       return String(answer).replace(PRICE_TAGS, () => {
         if (done) return '';
         done = true;
-        return `[[photo:men-candela-${lang}]]`;
+        return `[[photo:men-${lang}]]`;
       }).trim();
     }
     if (ago != null && ago < PRICE_HOUR) {
       return String(answer).replace(PRICE_TAGS, '').replace(/\n{3,}/g, '\n\n').trim() || PRICE_ABOVE[lang];
     }
-    if (first[1] === 'men-candela' || String(answer).includes('[[photo:deka-complex-')) return answer;
-    let placed = false; // девушке всегда оба фото, даже если она спросила про один аппарат; клиенту из рекламы DEKA — прайс и комплексы
+    if (first[1].startsWith('men') || String(answer).includes('[[photo:deka-complex-')) return answer;
+    let placed = false; // весь женский прайс на одном фото; клиенту из рекламы DEKA — ещё и комплексы
     return String(answer).replace(PRICE_TAGS, () => {
       if (placed) return '';
       placed = true;
-      return `[[photo:women-candela-deka-${lang}]]\n[[photo:${deka ? 'deka-complex' : 'women-hairboss'}-${lang}]]`;
-    });
+      return `[[photo:women-${lang}]]${deka ? `\n[[photo:deka-complex-${lang}]]` : ''}`;
+    }).trim();
   }
 
-  /* После фото прайса — вопросы про зоны и опыт. Спрашиваем только то, что клиент ещё не сообщил.
-     Мужчинам про опыт не спрашиваем: так в скрипте (раздел 1.4). */
+  /* После фото прайса — вопрос про зоны, если клиент их ещё не назвал. Об опыте не спрашиваем: так в скрипте (разделы 1.1 и 1.2) */
   const NAMED_ZONE = /(^|[^а-яё])(ног|рук|лиц|губ|спин|живот|ше[яиюе]|груд|бикини|подмышк|ягодиц|бород|ус[ыи]|усик)|bikini|qo.ltiq|oyoq|yuz\b|mo.ylov|soqol/i;
-  const TOLD_BEFORE = /раньше|ранее|делал|пользовал|проходил|ilgari|qilganman|qildirganman/i;
-  const YES_NO = /^\s*(да|нет|не\s|конечно|ha\b|yo.?q)/i;
 
   function igPriceQuestions(answer, history, text) {
     const all = String(answer);
@@ -742,14 +769,8 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     if (!tags || photoFailed(text)) return answer;
     if (all.slice(all.lastIndexOf(tags[tags.length - 1])).includes('?')) return answer;
     const lang = tags[0].endsWith('-uz]]') ? 'uz' : 'ru';
-    const ask = PRICE_ASK[lang];
     const said = [...history.filter((m) => m.role === 'user').map((m) => String(m.content)), String(text)];
-    const answered = (q) => history.some((m, i) => m.role === 'assistant' && String(m.content).includes(q) &&
-      history[i + 1] && YES_NO.test(String(history[i + 1].content)));
-    const questions = [];
-    if (tags[0].startsWith('[[photo:men-') && !said.some((t) => NAMED_ZONE.test(t))) questions.push(ask.zones);
-    if (!tags[0].startsWith('[[photo:men-') && !said.some((t) => TOLD_BEFORE.test(t)) && !answered(ask.before)) questions.push(ask.before);
-    return questions.length ? `${all.trim()}\n===\n${questions.join('\n')}` : answer;
+    return said.some((t) => NAMED_ZONE.test(t)) ? answer : `${all.trim()}\n===\n${PRICE_ASK[lang]}`;
   }
 
   /* эмоций не больше, чем в скрипте: чужие эмодзи и поздравления не доходят до клиента, даже если модель их написала */
@@ -782,7 +803,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const igSeriesFirst = (raw, history, text) => (!history.length && (PRICE_REQUEST.test(text) || isDekaAd(text)) ? '[[series]]' : raw);
 
   const igFinal = (raw, who, history, text) => igAdminOnly(igPriceQuestions(
-    igPriceGuard(igCalm(igExpand(igSeriesFirst(raw, history, text), text, !history.length, who.menAd)), priceAgoFor(who, history, text), who.menAd || menChat(history, text), dekaChat(history)), history, text), who, text);
+    igPriceGuard(igCalm(igExpand(igSeriesFirst(raw, history, text), text, !history.length, who.menAd, who.slots)), priceAgoFor(who, history, text), who.menAd || menChat(history, text), dekaChat(history)), history, text), who, text);
 
   /* все чаты Instagram, про которые ИИ что-то помнит */
   async function igChatIds() {
@@ -820,7 +841,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
         }
         return null;
       }
-      const series = igFirstContact(text);
+      const series = igFirstContact(text, who.menAd, await freeSlots());
       await store.set(histKey('ig', who.chatId), [{ role: 'user', content: text }, { role: 'assistant', content: series }], HISTORY_TTL);
       return toParts(series, photoUrl);
     }
@@ -829,6 +850,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     let answer;
     try {
       who.priceAt = await store.get(priceKey(who.chatId));
+      who.slots = await freeSlots();
       const raw = await generate(who, history, text, promptsFrom((await savedCfg()).values));
       answer = igFinal(raw, who, history, text);
     } catch (e) {
@@ -854,7 +876,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     if (who.channel === 'ig') return igReply(who, text);
 
     const history = (await store.get(histKey(who.channel, who.chatId))) || [];
-    const fixed = devicePriceAnswer(text, history);
+    const fixed = devicePriceAnswer(text, history, await freeSlots());
     const prompts = promptsFrom((await savedCfg()).values);
     const answer = fixed || tgCalm(await generate(who, history, text, prompts));
     const parts = toParts(answer, photoUrl);
@@ -879,7 +901,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   /* проверка в панели: тот же агент, но с черновиком вместо сохранённых текстов, без отправок, истории и паузы */
   async function sandbox({ channel, history, text, draft, priceAgoMin }) {
     const prompts = promptsFrom({ ...(await savedCfg()).values, ...cleanValues(draft) });
-    const who = { channel, chatId: 'panel-test', label: 'проверка в панели', test: true, calls: [] };
+    const who = { channel, chatId: 'panel-test', label: 'проверка в панели', test: true, calls: [], slots: await freeSlots() };
     if (Number(priceAgoMin) > 0) who.priceAt = Date.now() - Number(priceAgoMin) * 60000;
     const raw = await generate(who, history, text, prompts);
     const answer = channel === 'ig' ? igFinal(raw, who, history, text) : raw;
@@ -899,13 +921,13 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     if (isIg) {
       notes.push(`Приветствие сейчас: RU — ${greeting()} UZ — Assalomu alaykum!`);
       notes.push(history.length ? 'Это не первое сообщение клиента: не здоровайся заново, метки серии не используй.' : 'Это первое сообщение клиента в этом чате.');
-      if (who.menAd) notes.push('Клиент пришёл по мужской рекламе — это мужчина: только Candela и мужской прайс, серия — [[series:men]].');
+      if (who.menAd) notes.push('Клиент пришёл по мужской рекламе — это мужчина: Candela или диод HairBoss, мужские цены и мужской прайс, серия — [[series:men]].');
       who.deka = dekaChat(history);
       if (who.deka) notes.push('Клиент пришёл по рекламе DEKA MOTUS PRO и видел прайс и комплексы DEKA. Считай только на candela_deka, HairBoss и Candela сама не предлагай. Голени — это legs_half. Цену комплекса price_quote подставляет сам.');
       const ago = priceAgo(who, history);
-      if (ago != null && photoFailed(text)) notes.push('Клиент пишет, что не видит фото или оно не открылось. Если речь о прайсе, отправь весь прайс заново только метками фото: девушке оба женских фото, мужчине мужское. Администратора не зови и ничего не спрашивай.');
+      if (ago != null && photoFailed(text)) notes.push('Клиент пишет, что не видит фото или оно не открылось. Если речь о прайсе, отправь весь прайс заново только метками фото: девушке женское фото, мужчине мужское. Администратора не зови и ничего не спрашивай.');
       else if (ago != null && ago < PRICE_HOUR) notes.push(`Прайс отправлен в этом чате меньше часа назад. Если клиент снова просит прайс, фото не отправляй и напиши только: RU «${PRICE_ABOVE.ru}» UZ «${PRICE_ABOVE.uz}»`);
-      else if (ago != null) notes.push('Прайс отправлялся в этом чате больше часа назад. Если клиент снова просит прайс, в том числе на один аппарат, отправь весь прайс заново: девушке оба женских фото, мужчине мужское фото. Если раньше в этом чате отправлялся мужской прайс, это мужчина.');
+      else if (ago != null) notes.push('Прайс отправлялся в этом чате больше часа назад. Если клиент снова просит прайс, в том числе на один аппарат, отправь весь прайс заново: девушке женское фото, мужчине мужское фото. Если раньше в этом чате отправлялся мужской прайс, это мужчина.');
     }
     if (!who.test && await wasSent('booking', who)) notes.push('Заявка этого клиента уже отправлена администраторам — submit_booking больше не вызывай, изменения администратор увидит в чате.');
     if (!who.test && await wasSent('admin', who)) notes.push('Администратор уже позван в этот чат — call_admin больше не вызывай, скажи, что он скоро ответит.');

@@ -35,7 +35,8 @@ LH.zones = {
   forehead:         { ru: 'Лоб',                      uz: 'Peshona', g: 'face' },
   sideburns:        { ru: 'Баки',                     uz: 'Chakka sochlari', g: 'face' },
   ears:             { ru: 'Уши',                      uz: 'Quloqlar', g: 'face' },
-  beard:            { ru: 'Оформление бороды',        uz: 'Soqolga shakl berish', g: 'face' },
+  beard:            { ru: 'Борода + шея (окантовка)', uz: 'Soqol + bo‘yin (kontur)', g: 'face' },
+  glabella:         { ru: 'Межбровье',                uz: 'Qosh orasi', g: 'face' },
   neck_full:        { ru: 'Шея полностью',            uz: 'Bo‘yin to‘liq', g: 'face' },
   neck_front:       { ru: 'Шея спереди',              uz: 'Bo‘yinning old qismi', g: 'face' },
   neck_back:        { ru: 'Шея сзади',                uz: 'Bo‘yinning orqa qismi', g: 'face' },
@@ -94,7 +95,7 @@ LH.prices = {
   women: {
     diode: [
       ['body_all', 120, 1790000], ['face_full', 10, 250000], ['lip', 5, 150000], ['chin', 5, 150000],
-      ['cheeks', 5, 150000], ['forehead', 5, 150000], ['sideburns', 5, 150000], ['neck_full', 20, 199999],
+      ['cheeks', 5, 150000], ['forehead', 5, 150000], ['sideburns', 5, 150000], ['neck_full', 20, 200000],
       ['neck_front', 10, 130000], ['neck_back', 10, 130000], ['armpits', 10, 190000], ['shoulders', 15, 260000],
       ['arms_full', 25, 340000], ['arms_half', 20, 210000], ['arms_upper', 20, 210000], ['arms_lower', 20, 210000],
       ['hands', 5, 150000], ['fingers', 5, 70000], ['chest_full', 15, 240000], ['between_breasts', 5, 150000],
@@ -108,9 +109,9 @@ LH.prices = {
       ['face_full', 20, 450000, 600000, 'm_face'], ['cheeks', 20, 200000, 300000, 'm_face'],
       ['forehead', 20, 200000, 300000, 'm_face'], ['lip_m', 20, 200000, 300000, 'm_face'],
       ['chin', 20, 150000, 200000, 'm_face'], ['sideburns', 20, 200000, 300000, 'm_face'],
-      ['neck_full', 20, 200000, 300000, 'm_neck'], ['neck_front', 20, 150000, 250000, 'm_neck'],
+      ['neck_full', 20, 250000, 300000, 'm_neck'], ['neck_front', 20, 150000, 250000, 'm_neck'],
       ['neck_back', 20, 150000, 250000, 'm_neck'],
-      ['areolas', 20, 150000, 250000, 'm_chest'], ['decollete', 20, 200000, 300000, 'm_chest'],
+      ['areolas', 20, 200000, 250000, 'm_chest'], ['decollete', 20, 200000, 300000, 'm_chest'],
       ['chest_full', 30, 350000, 500000, 'm_chest'],
       ['bikini_classic', 30, 350000, 500000, 'm_bikini'], ['bikini_deep', 30, 450000, 600000, 'm_bikini'],
       ['arms_full', 30, 490000, 650000, 'm_arms'], ['arms_upper', 30, 300000, 500000, 'm_arms'],
@@ -118,36 +119,50 @@ LH.prices = {
       ['armpits', 20, 250000, 300000, 'm_arms'], ['fingers', 15, 70000, 100000, 'm_arms'],
       ['hands', 20, 170000, 200000, 'm_arms'],
       ['legs_full', 40, 890000, 1000000, 'm_legs'], ['legs_half', 40, 600000, 800000, 'm_legs'],
-      ['toes', 20, 70000, 100000, 'm_legs'],
+      ['toes', 20, 150000, null, 'm_legs'],
       ['belly_full', 30, 390000, 500000, 'm_belly'], ['line_pubis_navel', 20, 150000, 200000, 'm_belly'],
       ['line_navel_chest', 20, 150000, 200000, 'm_belly'],
-      ['lower_back', 20, 175000, 300000, 'm_back'], ['back', 30, 450000, 550000, 'm_back'],
+      ['lower_back', 20, 250000, 300000, 'm_back'], ['back', 30, 450000, 550000, 'm_back'],
       ['buttocks', 30, 400000, 500000, 'm_back'],
       ['body_all', 210, 2890000, 4200000, 'complex']
     ]
   },
   men: {
-    /* Для мужчин — только Candela. Порядок и разделы — как в прайсе студии.
+    /* HairBoss для мужчин: пока считает только ИИ, на сайте и в боте не показывается. Длительность студия не присылала */
+    diode: [
+      ['face_full', 0, 390000, null, 'm_face'], ['beard', 0, 390000, null, 'm_face'], ['cheeks', 0, 180000, null, 'm_face'],
+      ['forehead', 0, 180000, null, 'm_face'], ['glabella', 0, 150000, null, 'm_face'], ['lip_m', 0, 180000, null, 'm_face'],
+      ['chin', 0, 180000, null, 'm_face'], ['sideburns', 0, 180000, null, 'm_face'], ['neck_full', 0, 300000, null, 'm_neck'],
+      ['neck_front', 0, 180000, null, 'm_neck'], ['neck_back', 0, 180000, null, 'm_neck'], ['bikini_deep_m', 0, 400000, null, 'm_bikini'],
+      ['chest_full', 0, 300000, null, 'm_chest'], ['between_breasts', 0, 200000, null, 'm_chest'], ['areolas', 0, 150000, null, 'm_chest'],
+      ['arms_full', 0, 400000, null, 'm_arms'], ['arms_upper', 0, 300000, null, 'm_arms'], ['arms_lower', 0, 300000, null, 'm_arms'],
+      ['shoulders', 0, 300000, null, 'm_arms'], ['armpits', 0, 250000, null, 'm_arms'], ['hands', 0, 200000, null, 'm_arms'],
+      ['fingers', 0, 100000, null, 'm_arms'], ['legs_full', 0, 480000, null, 'm_legs'], ['legs_half', 0, 300000, null, 'm_legs'],
+      ['toes', 0, 150000, null, 'm_legs'], ['belly_full', 0, 350000, null, 'm_belly'], ['line_pubis_navel', 0, 180000, null, 'm_belly'],
+      ['line_navel_chest', 0, 180000, null, 'm_belly'], ['back', 0, 450000, null, 'm_back'], ['lower_back', 0, 300000, null, 'm_back'],
+      ['buttocks', 0, 450000, null, 'm_back'], ['body_all', 0, 2000000, null, 'complex']
+    ],
+    /* Candela для мужчин. Порядок и разделы — как в прайсе студии.
        Формат: [зона, минуты, цена со скидкой, цена без скидки, раздел] */
     alex: [
-      ['face_full', 20, 450000, 600000, 'm_face'], ['cheeks', 20, 200000, 300000, 'm_face'],
-      ['forehead', 20, 200000, 300000, 'm_face'], ['lip_m', 20, 200000, 300000, 'm_face'],
+      ['face_full', 20, 450000, 600000, 'm_face'], ['beard', 0, 450000, null, 'm_face'], ['cheeks', 20, 200000, 300000, 'm_face'],
+      ['forehead', 20, 200000, 300000, 'm_face'], ['glabella', 0, 200000, null, 'm_face'], ['lip_m', 20, 200000, 300000, 'm_face'],
       ['chin', 20, 150000, 200000, 'm_face'], ['sideburns', 20, 200000, 300000, 'm_face'],
-      ['neck_full', 20, 200000, 300000, 'm_neck'], ['neck_front', 20, 150000, 250000, 'm_neck'],
+      ['neck_full', 20, 250000, 300000, 'm_neck'], ['neck_front', 20, 150000, 250000, 'm_neck'],
       ['neck_back', 20, 150000, 250000, 'm_neck'],
-      ['chest_full', 30, 390000, 500000, 'm_chest'],
+      ['chest_full', 30, 390000, 500000, 'm_chest'], ['between_breasts', 0, 250000, null, 'm_chest'], ['areolas', 0, 200000, null, 'm_chest'],
       ['bikini_deep_m', 20, 490000, 600000, 'm_bikini'],
       ['arms_full', 30, 590000, 750000, 'm_arms'], ['arms_upper', 30, 300000, 500000, 'm_arms'],
       ['arms_lower', 30, 300000, 500000, 'm_arms'], ['shoulders', 20, 300000, 500000, 'm_arms'],
       ['armpits', 20, 250000, 300000, 'm_arms'], ['fingers', 20, 70000, 100000, 'm_arms'],
       ['hands', 20, 170000, 200000, 'm_arms'],
       ['legs_full', 50, 900000, 1600000, 'm_legs'], ['legs_half', 40, 600000, 800000, 'm_legs'],
-      ['toes', 20, 70000, 100000, 'm_legs'],
+      ['toes', 20, 150000, null, 'm_legs'],
       ['belly_full', 30, 490000, 700000, 'm_belly'], ['line_pubis_navel', 20, 150000, 200000, 'm_belly'],
       ['line_navel_chest', 20, 150000, 200000, 'm_belly'],
-      ['lower_back', 30, 175000, 300000, 'm_back'], ['back', 40, 590000, 800000, 'm_back'],
+      ['lower_back', 30, 250000, 300000, 'm_back'], ['back', 40, 590000, 800000, 'm_back'],
       ['buttocks', 30, 400000, 500000, 'm_back'],
-      ['body_all', 180, 3890000, 4200000, 'complex']
+      ['body_all', 180, 2950000, 4200000, 'complex']
     ]
   }
 };

@@ -67,7 +67,7 @@ async function clientLabel(igsid) {
 const MERGE_WAIT_MS = 6000;
 
 /* Клиент пришёл по рекламе: Instagram присылает её название. Мужская реклама — значит, пишет мужчина */
-const MEN_AD = /мужчин|мужск|муж\b|бород|парн|erkak|soqol|\bmen\b|\bmale\b/i;
+const MEN_AD = /мужчин|мужск|муж(?![а-яё])|бород|парн|эркак|erkak|soqol|\bmen\b|\bmale\b/i;
 async function rememberAd(ev) {
   const ref = (ev.message && ev.message.referral) || ev.referral;
   if (!ref) return;
