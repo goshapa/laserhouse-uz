@@ -16,6 +16,15 @@ const Anthropic = require('@anthropic-ai/sdk');
 const store = require('./_store');
 
 const MODEL = 'claude-opus-5-5';
+/* модели, которые можно сравнить в пробном чате панели; клиентам всегда отвечает MODEL */
+const TEST_MODELS = [MODEL, 'claude-sonnet-5-6', 'claude-haiku-5-5'];
+const TEST_EFFORTS = ['low', 'medium', 'high'];
+/* у Haiku нет запасной модели на стороне сервера, параметр fallbacks ей не отправляем */
+const modelParams = (model, effort) => ({
+  model,
+  output_config: { effort },
+  ...(model.startsWith('claude-haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' })
+});
 const HISTORY_LIMIT = 30;           // сообщений в памяти на чат
 const HISTORY_TTL = 30 * 24 * 3600; // месяц
 const strip = (html) => String(html).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -192,7 +201,7 @@ function splitText(text, limit) {
   return out;
 }
 
-module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins, esc }) {
+module.exports = function createAgent({ LH, BRANCHES, site, priceText, T, notifyAdmins, esc }) {
   let client = null;
   const anthropic = () => (client = client || new Anthropic());
 
@@ -224,26 +233,12 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     uz: { women: { candela_deka: 'ALEKSANDRIT CANDELA / DEKA ⤵️', hairboss: 'DIOD ⤵️' }, men: { candela_deka: 'ALEKSANDRIT CANDELA ⤵️', hairboss: 'DIOD ⤵️' }, deka: 'ALEKSANDRIT DEKA ⤵️', total: 'Jami' }
   };
 
-  /* комплексы DEKA MOTUS PRO с фото deka-complex: цена действует при точном совпадении зон, бикини любое */
-  const DEKA_COMPLEXES = [
-    [['armpits', 'bikini'], 550000],
-    [['face_full', 'armpits'], 560000],
-    [['face_full', 'armpits', 'bikini'], 860000],
-    [['legs_half', 'armpits'], 680000],
-    [['legs_half', 'bikini'], 840000],
-    [['legs_half', 'bikini', 'armpits'], 910000],
-    [['legs_full', 'bikini', 'armpits'], 1100000],
-    [['legs_full', 'arms_full'], 950000],
-    [['face_full', 'armpits', 'legs_full'], 1100000],
-    [['bikini', 'armpits', 'legs_full', 'arms_full'], 1450000],
-    [['legs_half', 'arms_lower', 'bikini', 'armpits'], 1120000]
-  ];
   const zoneSet = (zones) => [...new Set(zones.map((z) => (z.startsWith('bikini') ? 'bikini' : z)))].sort().join();
-  const dekaComplex = (zones) => (DEKA_COMPLEXES.find(([set]) => zoneSet(set) === zoneSet(zones)) || [])[1];
+  const dekaComplex = (zones) => (LH.complexes.find(([set]) => zoneSet(set) === zoneSet(zones)) || [])[1];
 
   function priceQuote({ sex, device, zones, lang }, deka) {
     const L = lang === 'uz' ? 'uz' : 'ru';
-    const list = (LH.prices[sex] || {})[DEVICES[device]] || [];
+    const list = site.visible((LH.prices[sex] || {})[DEVICES[device]]);
     const lines = [];
     const missing = [];
     let total = 0;
@@ -361,7 +356,15 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
 - На темы, не связанные со студией, ответь, что можешь помочь только по процедурам в студии.
 - Если человек всерьёз спросит, бот ты или живой, скажи, что ты ИИ-помощник студии, и предложи позвать администратора.`,
 
-    script: SCRIPT
+    script: SCRIPT,
+
+    /* первое сообщение в Instagram и ответ на просьбу прайса в Telegram: уходит дословно, без модели. Приветствие и свободное время добавляет код */
+    introWomenRu: DEVICE_PRICE_RU,
+    introWomenUz: DEVICE_PRICE_UZ,
+    introMenRu: MEN_INTRO_RU,
+    introMenUz: MEN_INTRO_UZ,
+    introDekaRu: `${DEKA_INTRO_RU}\n[[photo:women-ru]]\n[[photo:deka-complex-ru]]\n===\n${BRANCHES_RU}\n===\nКакие зоны вас интересуют?`,
+    introDekaUz: `${DEKA_INTRO_UZ}\n[[photo:women-uz]]\n[[photo:deka-complex-uz]]\n===\n${BRANCHES_UZ}\n===\nQaysi sohalar sizni qiziqtirmoqda?`
   };
 
   /* в панели не меняется: от этого зависит разбор ответа и защита инструкции */
@@ -374,9 +377,8 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const systemTg = (p = DEFAULTS) => `${p.tg}\n\n${common(p)}\n\n# Скрипт\n${p.script}\n\n${knowledge()}\n\n${zonesBlock}`;
   const systemIg = (p = DEFAULTS) => `${p.ig}\n\n${p.pricing}\n\n${p.scope}\n${FIXED}\n\n# Скрипт\n${p.script}\n\n${zonesBlock}`;
 
-  /* фото из скрипта лежат на сайте: метка [[photo:ключ]] → assets/img/prices/ключ.jpg */
-  const PHOTOS = ['women-ru', 'women-uz', 'men-ru', 'men-uz', 'deka-complex-ru', 'deka-complex-uz', 'phototypes'];
-  const photoUrl = (key) => (PHOTOS.includes(key) ? `https://laserhouse.uz/assets/img/prices/${key}.jpg` : null);
+  /* фото из скрипта лежат на сайте: метка [[photo:ключ]] → assets/img/prices/ключ.jpg или фото, загруженное в панели */
+  const photoUrl = (key) => (site.PHOTOS.includes(key) ? `https://laserhouse.uz${LH.photos[key] || `/assets/img/prices/${key}.jpg`}` : null);
 
   /* приветствие по времени в Ташкенте (UTC+5), без минут — иначе кэш истории сбрасывался бы каждую минуту */
   function greeting() {
@@ -491,7 +493,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const CFG_LOG = 'ai:cfg:log';
   const cfgVersion = (rev) => `ai:cfg:v:${rev}`;
   const KEEP_VERSIONS = 30;
-  const MAX_LEN = { character: 20000, pricing: 20000, scope: 20000, tg: 20000, ig: 20000, script: 200000 };
+  const MAX_LEN = { character: 20000, pricing: 20000, scope: 20000, tg: 20000, ig: 20000, script: 200000, introWomenRu: 4000, introWomenUz: 4000, introMenRu: 4000, introMenUz: 4000, introDekaRu: 4000, introDekaUz: 4000 };
   const panelError = (message, status = 400) => Object.assign(new Error(message), { status });
 
   const savedCfg = async () => (await store.get(CFG)) || { rev: 0, values: {} };
@@ -668,12 +670,12 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
 
   /* «Отправьте прайс на … HAIR BOSS / CANDELA/DEKA» — точный текст студии и женский прайс, без модели.
      Прайс уже отправляли в этом чате — решает модель по правилу о повторном прайсе. */
-  function devicePriceAnswer(text, history, slots) {
+  function devicePriceAnswer(text, history, slots, p = DEFAULTS) {
     if (!/прайс|prays|narxlar/i.test(text) || !/hair\s*boss|диод|diod|candela|кандел|deka|дека|александрит|aleksandrit/i.test(text)) return null;
     if (/мужск|мужчин|парн|эркак|erkak/i.test(text)) return null;
     if (history.some((m) => String(m.content).includes('[[photo:women-'))) return null;
     const uz = !/[а-яё]/i.test(text);
-    return (uz ? `💌 Assalomu alaykum! ${DEVICE_PRICE_UZ}` : `💌 ${greeting()} ${DEVICE_PRICE_RU}`) + slotLine(slots, uz);
+    return (uz ? `💌 Assalomu alaykum! ${p.introWomenUz}` : `💌 ${greeting()} ${p.introWomenRu}`) + slotLine(slots, uz);
   }
 
   /* Instagram: серия первого контакта всегда из кода. Модель решает только, нужна ли она, меткой [[series]] */
@@ -685,24 +687,20 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const isDekaAd = (text) => /deka\s*motus/i.test(text) && !/candela|кандел|hair\s*boss/i.test(text);
   const dekaChat = (history) => history.some((m) => String(m.content).includes('[[photo:deka-complex-'));
 
-  function igFirstContact(text, men, slots) {
+  function igFirstContact(text, men, slots, p = DEFAULTS) {
     const uz = !/[а-яё]/i.test(text) && /[a-z]/i.test(text);
     if (men || /мужск|мужчин|парен|парн|бород|эркак|erkak|soqol/i.test(text)) {
-      return (uz ? `Assalomu alaykum! ${MEN_INTRO_UZ}` : `${greeting()} ${MEN_INTRO_RU}`) + slotLine(slots, uz);
+      return (uz ? `Assalomu alaykum! ${p.introMenUz}` : `${greeting()} ${p.introMenRu}`) + slotLine(slots, uz);
     }
-    if (isDekaAd(text)) {
-      return uz
-        ? `${DEKA_INTRO_UZ}\n[[photo:women-uz]]\n[[photo:deka-complex-uz]]\n===\n${BRANCHES_UZ}\n===\nQaysi sohalar sizni qiziqtirmoqda?`
-        : `${DEKA_INTRO_RU}\n[[photo:women-ru]]\n[[photo:deka-complex-ru]]\n===\n${BRANCHES_RU}\n===\nКакие зоны вас интересуют?`;
-    }
-    return (uz ? `💌 Assalomu alaykum! ${DEVICE_PRICE_UZ}` : `💌 ${greeting()} ${DEVICE_PRICE_RU}`) + slotLine(slots, uz);
+    if (isDekaAd(text)) return uz ? p.introDekaUz : p.introDekaRu;
+    return (uz ? `💌 Assalomu alaykum! ${p.introWomenUz}` : `💌 ${greeting()} ${p.introWomenRu}`) + slotLine(slots, uz);
   }
 
   /* метка серии от модели → текст серии; серия возможна только первым сообщением, иначе ответа нет и зовём администратора */
-  function igExpand(answer, text, isFirst, menAd, slots) {
+  function igExpand(answer, text, isFirst, menAd, slots, p) {
     const m = String(answer).match(/\[\[series(:men)?\]\]/);
     if (!m) return answer;
-    return isFirst ? igFirstContact(text, !!m[1] || !!menAd, slots) : '';
+    return isFirst ? igFirstContact(text, !!m[1] || !!menAd, slots, p) : '';
   }
 
   /* Повторный прайс в Instagram: меньше часа после прошлого — не отправляем, позже — весь прайс заново.
@@ -775,10 +773,17 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
 
   /* эмоций не больше, чем в скрипте: чужие эмодзи и поздравления не доходят до клиента, даже если модель их написала */
   const EMOJI = /[ \t]*(\p{Extended_Pictographic})\uFE0F?/gu;
-  const SCRIPT_EMOJI = new Set(['💌', '⤵', ...[...SCRIPT.matchAll(EMOJI)].map((m) => m[1])]); // ⤵️ — из блока расчёта цен
+  const scriptEmoji = (script) => new Set(['💌', '⤵', ...[...script.matchAll(EMOJI)].map((m) => m[1])]); // ⤵️ — из блока расчёта цен
   const EMOTION_LINE = /^.*(поздрав|tabrik).*$\n?/gim;
-  const igCalm = (answer) => String(answer).replace(EMOTION_LINE, '')
-    .replace(EMOJI, (all, icon) => (SCRIPT_EMOJI.has(icon) ? all : '')).replace(/^\n+/, '').trim();
+  const igCalm = (answer, p = DEFAULTS) => {
+    const allowed = scriptEmoji(p.script);
+    return String(answer).replace(EMOTION_LINE, '').replace(EMOJI, (all, icon) => (allowed.has(icon) ? all : '')).replace(/^\n+/, '').trim();
+  };
+  /* серия уходит такой, какой её написал администратор; чистим только текст модели */
+  const igCompose = (raw, who, history, text, p) => {
+    const series = igExpand(raw, text, !history.length, who.menAd, who.slots, p);
+    return series === raw ? igCalm(raw, p) : series;
+  };
 
   /* Telegram без эмоций: строку с поздравлением убираем, даже если модель её написала. Эмодзи остаются */
   const tgCalm = (answer) => String(answer).replace(EMOTION_LINE, '').replace(/^\n+/, '').trim();
@@ -802,8 +807,8 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const PRICE_REQUEST = /прайс|прейскурант|prays|price ?list/i;
   const igSeriesFirst = (raw, history, text) => (!history.length && (PRICE_REQUEST.test(text) || isDekaAd(text)) ? '[[series]]' : raw);
 
-  const igFinal = (raw, who, history, text) => igAdminOnly(igPriceQuestions(
-    igPriceGuard(igCalm(igExpand(igSeriesFirst(raw, history, text), text, !history.length, who.menAd, who.slots)), priceAgoFor(who, history, text), who.menAd || menChat(history, text), dekaChat(history)), history, text), who, text);
+  const igFinal = (raw, who, history, text, p = DEFAULTS) => igAdminOnly(igPriceQuestions(
+    igPriceGuard(igCompose(igSeriesFirst(raw, history, text), who, history, text, p), priceAgoFor(who, history, text), who.menAd || menChat(history, text), dekaChat(history)), history, text), who, text);
 
   /* все чаты Instagram, про которые ИИ что-то помнит */
   async function igChatIds() {
@@ -841,7 +846,7 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
         }
         return null;
       }
-      const series = igFirstContact(text, who.menAd, await freeSlots());
+      const series = igFirstContact(text, who.menAd, await freeSlots(), promptsFrom((await savedCfg()).values));
       await store.set(histKey('ig', who.chatId), [{ role: 'user', content: text }, { role: 'assistant', content: series }], HISTORY_TTL);
       return toParts(series, photoUrl);
     }
@@ -851,8 +856,9 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     try {
       who.priceAt = await store.get(priceKey(who.chatId));
       who.slots = await freeSlots();
-      const raw = await generate(who, history, text, promptsFrom((await savedCfg()).values));
-      answer = igFinal(raw, who, history, text);
+      const prompts = promptsFrom((await savedCfg()).values);
+      const raw = await generate(who, history, text, prompts);
+      answer = igFinal(raw, who, history, text, prompts);
     } catch (e) {
       if (first) await store.del(igDoneKey(who.chatId)); // следующее сообщение клиента считается первым
       throw e;
@@ -876,8 +882,8 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     if (who.channel === 'ig') return igReply(who, text);
 
     const history = (await store.get(histKey(who.channel, who.chatId))) || [];
-    const fixed = devicePriceAnswer(text, history, await freeSlots());
     const prompts = promptsFrom((await savedCfg()).values);
+    const fixed = devicePriceAnswer(text, history, await freeSlots(), prompts);
     const answer = fixed || tgCalm(await generate(who, history, text, prompts));
     const parts = toParts(answer, photoUrl);
     if (!parts.length) return null;
@@ -890,6 +896,8 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   /* правила администраторов для канала: выключенные и правила другого канала не передаём */
   async function rulesBlock(channel) {
     const kb = (await kbList()).filter((r) => !r.off && (!r.channel || r.channel === channel));
+    const p = LH.promo;
+    if (p && p.ai && site.promoActive(p)) kb.push({ text: `Сейчас на сайте акция: «${p.ru.replace(/\*/g, '')}»${p.uz ? ` (UZ: «${p.uz.replace(/\*/g, '')}»)` : ''}${p.until ? `, действует до ${p.until}` : ''}. Если клиент спрашивает про акции или скидки, скажи о ней этими словами и ничего не добавляй.` });
     if (!kb.length) return '';
     return (channel === 'ig' ? '# Уточнения от администраторов студии (дополняют скрипт; если расходятся — прав скрипт)\n' : '# Правила и уточнения от администраторов студии (важнее данных выше)\n') + kb.map((r) => '- ' + r.text).join('\n');
   }
@@ -899,13 +907,14 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
   const systemFor = (channel, prompts) => (channel === 'ig' ? systemIg(prompts) : systemTg(prompts)).replace(BIKINI_LINE, BIKINI_RULE);
 
   /* проверка в панели: тот же агент, но с черновиком вместо сохранённых текстов, без отправок, истории и паузы */
-  async function sandbox({ channel, history, text, draft, priceAgoMin }) {
+  async function sandbox({ channel, history, text, draft, priceAgoMin, model, effort }) {
     const prompts = promptsFrom({ ...(await savedCfg()).values, ...cleanValues(draft) });
-    const who = { channel, chatId: 'panel-test', label: 'проверка в панели', test: true, calls: [], slots: await freeSlots() };
+    const who = { channel, chatId: 'panel-test', label: 'проверка в панели', test: true, calls: [], usage: [], slots: await freeSlots(),
+      model: TEST_MODELS.includes(model) ? model : MODEL, effort: TEST_EFFORTS.includes(effort) ? effort : 'low' };
     if (Number(priceAgoMin) > 0) who.priceAt = Date.now() - Number(priceAgoMin) * 60000;
     const raw = await generate(who, history, text, prompts);
-    const answer = channel === 'ig' ? igFinal(raw, who, history, text) : raw;
-    return { answer, parts: toParts(answer, photoUrl), calls: who.calls };
+    const answer = channel === 'ig' ? igFinal(raw, who, history, text, prompts) : raw;
+    return { answer, parts: toParts(answer, photoUrl), calls: who.calls, model: who.model, usage: who.usage };
   }
 
   /* итоговая инструкция, которую получит модель: для кнопки «Что видит ИИ» в панели */
@@ -944,16 +953,14 @@ module.exports = function createAgent({ LH, BRANCHES, priceText, T, notifyAdmins
     let answer = '';
     for (let step = 0; step < 4; step++) {
       const res = await anthropic().beta.messages.create({
-        model: MODEL,
+        ...modelParams(who.model || MODEL, who.effort || 'low'), // точность сумм держит price_quote; medium давал ~26 с на ответ
         max_tokens: 4000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        output_config: { effort: 'low' }, // точность сумм держит price_quote; medium давал ~26 с на ответ
         cache_control: { type: 'ephemeral' },
         system,
         tools: TOOLS,
         messages
       });
+      if (who.test) who.usage.push({ stop: res.stop_reason, ...res.usage });
       if (res.stop_reason === 'refusal') break;
       messages.push({ role: 'assistant', content: res.content });
       answer = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim() || answer;

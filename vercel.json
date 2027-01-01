@@ -1,16 +1,20 @@
 {
   "functions": {
     "api/bot.js": {
-      "includeFiles": "{assets/js/data.js,api/_script.md}",
+      "includeFiles": "{assets/js/data.js,assets/js/content.js,api/_script.md}",
       "maxDuration": 60
     },
     "api/ig.js": {
-      "includeFiles": "{assets/js/data.js,api/_script.md}",
+      "includeFiles": "{assets/js/data.js,assets/js/content.js,api/_script.md}",
       "maxDuration": 60
     },
     "api/ai.js": {
-      "includeFiles": "{assets/js/data.js,api/_script.md}",
+      "includeFiles": "{assets/js/data.js,assets/js/content.js,api/_script.md}",
       "maxDuration": 60
+    },
+    "api/site.js": {
+      "includeFiles": "{assets/js/data.js,assets/js/content.js}",
+      "maxDuration": 15
     }
   },
   "rewrites": [
@@ -21,6 +25,18 @@
     {
       "source": "/ai",
       "destination": "/ai.html"
+    },
+    {
+      "source": "/site-data.js",
+      "destination": "/api/site?js=1"
+    },
+    {
+      "source": "/site.json",
+      "destination": "/api/site?json=1"
+    },
+    {
+      "source": "/media/:file",
+      "destination": "/api/site?img=:file"
     }
   ],
   "redirects": [

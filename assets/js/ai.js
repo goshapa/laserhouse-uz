@@ -1,4 +1,4 @@
-/* Laser House — панель ИИ-администратора (/ai). Данные и проверки — на сервере: api/ai.js */
+/* Laser House — панель управления сайтом и ИИ (/ai). Вкладки про сайт — ai-site.js. Данные и проверки — на сервере: api/ai.js */
 (() => {
   'use strict';
 
@@ -16,15 +16,21 @@
     { key: 'pricing', title: 'Цены', where: 'Telegram и Instagram', lead: 'Как называть цены. Сами суммы считаются из прайса на сайте: инструмент price_quote не стоит убирать, иначе ИИ начнёт называть цены по памяти.' },
     { key: 'scope', title: 'Границы', where: 'Telegram и Instagram', lead: 'По каким студиям ИИ консультирует и что отвечает про остальные города.' },
     { key: 'tg', title: 'Инструкция для Telegram', where: 'Только Telegram', lead: 'Как вести диалог и запись в личке Telegram. Факты берутся из скрипта, слова свои.' },
-    { key: 'ig', title: 'Инструкция для Instagram', where: 'Только Instagram', lead: 'Как вести диалог в Директе и как пользоваться скриптом.' }
+    { key: 'ig', title: 'Инструкция для Instagram', where: 'Только Instagram', lead: 'Как вести диалог в Директе и как пользоваться скриптом.' },
+    { key: 'introWomenRu', title: 'Первое сообщение: женщины, RU', where: 'Instagram и прайс в Telegram', lead: 'Уходит клиенту дословно, без изменений. Приветствие в начале и свободное время в конце система добавляет сама. Фото вставляются меткой [[photo:…]], строка === начинает новое сообщение.' },
+    { key: 'introWomenUz', title: 'Первое сообщение: женщины, UZ', where: 'Instagram и прайс в Telegram', lead: 'Уходит клиенту дословно, без изменений. Приветствие в начале и свободное время в конце система добавляет сама. Фото вставляются меткой [[photo:…]], строка === начинает новое сообщение.' },
+    { key: 'introMenRu', title: 'Первое сообщение: мужчины, RU', where: 'Только Instagram', lead: 'Уходит клиенту дословно, без изменений. Приветствие в начале и свободное время в конце система добавляет сама. Фото вставляются меткой [[photo:…]], строка === начинает новое сообщение.' },
+    { key: 'introMenUz', title: 'Первое сообщение: мужчины, UZ', where: 'Только Instagram', lead: 'Уходит клиенту дословно, без изменений. Приветствие в начале и свободное время в конце система добавляет сама. Фото вставляются меткой [[photo:…]], строка === начинает новое сообщение.' },
+    { key: 'introDekaRu', title: 'Реклама DEKA, RU', where: 'Только Instagram', lead: 'Уходит клиенту дословно, без изменений. Приветствие в начале и свободное время в конце система добавляет сама. Фото вставляются меткой [[photo:…]], строка === начинает новое сообщение. Метку фото комплексов оставьте: по ней ИИ понимает, что клиент пришёл с рекламы DEKA.' },
+    { key: 'introDekaUz', title: 'Реклама DEKA, UZ', where: 'Только Instagram', lead: 'Уходит клиенту дословно, без изменений. Приветствие в начале и свободное время в конце система добавляет сама. Фото вставляются меткой [[photo:…]], строка === начинает новое сообщение. Метку фото комплексов оставьте: по ней ИИ понимает, что клиент пришёл с рекламы DEKA.' }
   ];
   const KEY_NAME = { ...Object.fromEntries(BLOCKS.map((b) => [b.key, b.title])), script: 'Скрипт' };
-  const TABS = [['overview', 'Обзор'], ['behavior', 'Поведение'], ['script', 'Скрипт'], ['rules', 'Правила'], ['test', 'Проверка'], ['chats', 'Переписки'], ['history', 'История']];
+  const TABS = [['overview', 'Обзор'], ['behavior', 'Поведение'], ['script', 'Скрипт'], ['rules', 'Правила'], ['test', 'Проверка'], ['chats', 'Переписки'], ['history', 'Версии']];
 
   let S = null;       // состояние с сервера
   let draft = {};     // несохранённые тексты по ключам блоков
   const ui = {
-    tab: 'overview', block: 'character', section: 0, search: '', note: '',
+    tab: 'site', block: 'character', section: 0, search: '', note: '',
     chat: { channel: 'tg', msgs: [], busy: false }
   };
 
@@ -80,7 +86,7 @@
   }
 
   const fmtDate = (iso) => new Date(iso).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  const logo = '<a href="https://laserhouse.uz" class="logo" aria-label="Laser House"><svg class="logo__mark" aria-hidden="true"><use href="#i-diamond"/></svg><span class="logo__text"><b>LASER HOUSE</b><small>ии-администратор</small></span></a>';
+  const logo = '<a href="https://laserhouse.uz" class="logo" aria-label="Laser House"><svg class="logo__mark" aria-hidden="true"><use href="#i-diamond"/></svg><span class="logo__text"><b>LASER HOUSE</b><small>управление</small></span></a>';
 
   /* ---------- черновик ---------- */
   const valueOf = (key) => (key in draft ? draft[key] : S.prompts[key]);
@@ -91,13 +97,22 @@
   }
   const draftPayload = () => Object.fromEntries(dirtyKeys().map((k) => [k, draft[k]]));
 
+  const site = window.LHSitePanel({
+    $, $$, esc, api, act, ask, toast, fmtDate,
+    head: (...a) => head(...a), go: (t) => go(t), render: () => render(), refresh: () => refreshDirty(),
+    state: () => S, tab: () => ui.tab, keyName: (k) => KEY_NAME[k] || k
+  });
+  const isSiteTab = (id) => site.TABS.some(([t]) => t === id);
+  const anyDirty = () => dirtyKeys().length > 0 || site.dirty();
+
   /* отметки «изменено» и панель сохранения обновляем точечно: перерисовка сбила бы курсор в редакторе */
   function refreshDirty() {
     const keys = dirtyKeys();
     const bar = $('.p-savebar');
     if (bar) {
-      bar.classList.toggle('is-open', keys.length > 0);
-      $('.p-savebar__text', bar).textContent = keys.length ? `Не сохранено: ${keys.map((k) => KEY_NAME[k]).join(', ')}` : '';
+      const names = [...site.names(), ...keys.map((k) => KEY_NAME[k])];
+      bar.classList.toggle('is-open', names.length > 0);
+      $('.p-savebar__text', bar).textContent = names.length ? `Не опубликовано: ${names.join(', ')}` : '';
     }
     $$('[data-mark]').forEach((el) => { el.hidden = !keys.includes(el.dataset.mark); });
     const reset = $('[data-reset]');
@@ -107,13 +122,29 @@
   }
 
   async function save() {
-    const values = draftPayload();
-    if (!Object.keys(values).length) return;
     const btn = $('[data-save]');
     btn.disabled = true;
-    const next = await act(() => api('save', { values, baseRev: S.rev, note: ui.note }), 'Сохранено. ИИ учитывает это со следующего сообщения.');
-    btn.disabled = false;
-    if (next) { S = next; draft = {}; ui.note = ''; render(); }
+    try {
+      let done = true;
+      let stale = null;
+      // тексты ИИ сохраняем первыми: предупреждение о старых ценах смотрит уже на новые тексты
+      const values = draftPayload();
+      if (Object.keys(values).length) {
+        const next = await act(() => api('save', { values, baseRev: S.rev, note: ui.note }), 'Сохранено. ИИ учитывает это со следующего сообщения.');
+        if (next) { S = { ...next, site: S.site }; draft = {}; } else done = false; // версию сайта не трогаем: черновик сделан от прежней
+      }
+      if (site.dirty()) {
+        const r = await site.save(ui.note);
+        if (!r) done = false; else stale = r.stale;
+      }
+      if (!S) return; // сессия закончилась
+      if (done) ui.note = '';
+      const y = window.scrollY;
+      if (done) { render(); window.scrollTo(0, y); } else refreshDirty();
+      if (stale) site.warnStale(stale);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   /* ---------- скрипт: разделы по заголовкам ## ---------- */
@@ -126,8 +157,8 @@
       <div class="container p-login__top">${logo}</div>
       <div class="p-login__body"><div class="container">
         <div class="kicker">Панель управления</div>
-        <h1>ИИ-<em>администратор</em></h1>
-        <p class="p-login__lead">Здесь меняется поведение ИИ: как он общается, по какому скрипту и каким правилам отвечает клиентам. Войти могут только администраторы студии.</p>
+        <h1>Сайт и <em>ИИ</em></h1>
+        <p class="p-login__lead">Здесь меняется сайт и поведение ИИ в Telegram и Instagram: тексты, цены, фото, скрипт и правила. Войти могут только администраторы студии.</p>
         ${error ? `<div class="p-note p-note--warn">${esc(error)}</div>` : ''}
         <ol class="p-steps">
           <li><span>Откройте бота @LaserHouseuzbot</span></li>
@@ -143,7 +174,8 @@
   function render() {
     app.innerHTML = `<header class="p-header"><div class="container p-header__inner">
         ${logo}
-        <nav class="p-nav" aria-label="Разделы панели">${TABS.map(([id, name]) => `<button data-tab="${id}" class="${ui.tab === id ? 'is-active' : ''}" ${ui.tab === id ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>
+        <div class="p-seg p-area-switch" role="group" aria-label="Чем управляем"><button data-tab="site" class="${isSiteTab(ui.tab) ? 'is-active' : ''}">Сайт</button><button data-tab="overview" class="${isSiteTab(ui.tab) ? '' : 'is-active'}">ИИ</button></div>
+        <nav class="p-nav" aria-label="Разделы панели">${(isSiteTab(ui.tab) ? site.TABS : TABS).map(([id, name]) => `<button data-tab="${id}" class="${ui.tab === id ? 'is-active' : ''}" ${ui.tab === id ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>
         <div class="p-who"><span>${esc(S.me.name)}</span><button data-logout>Выйти</button></div>
       </div></header>
       <main class="p-main"><div class="container" id="view"></div></main>
@@ -151,12 +183,12 @@
         <span class="p-savebar__text"></span>
         <input class="p-input" data-note maxlength="200" placeholder="Что поменяли (необязательно)" aria-label="Комментарий к изменению" value="${esc(ui.note)}">
         <button class="btn btn--ghost btn--sm" data-discard>Отменить</button>
-        <button class="btn btn--primary btn--sm" data-save>Сохранить</button>
+        <button class="btn btn--primary btn--sm" data-save>Опубликовать</button>
       </div></div>`;
 
     $$('[data-tab]').forEach((b) => { b.onclick = () => go(b.dataset.tab); });
     $('[data-logout]').onclick = async () => {
-      if (dirtyKeys().length && !(await ask({ title: 'Выйти без сохранения?', text: 'Несохранённые изменения пропадут.', ok: 'Выйти', danger: true }))) return;
+      if (anyDirty() && !(await ask({ title: 'Выйти без сохранения?', text: 'Несохранённые изменения пропадут.', ok: 'Выйти', danger: true }))) return;
       await act(() => api('logout'));
       S = null; draft = {};
       renderLogin();
@@ -164,7 +196,7 @@
     $('[data-save]').onclick = save;
     $('[data-note]').oninput = (e) => { ui.note = e.target.value; };
     $('[data-discard]').onclick = async () => {
-      if (await ask({ title: 'Отменить изменения?', text: 'Несохранённые правки пропадут.', ok: 'Отменить правки', danger: true })) { draft = {}; render(); }
+      if (await ask({ title: 'Отменить изменения?', text: 'Несохранённые правки пропадут.', ok: 'Отменить правки', danger: true })) { draft = {}; site.reset(); render(); }
     };
     VIEWS[ui.tab]($('#view'));
     refreshDirty();
@@ -191,7 +223,7 @@
     else if (on && metaOff) { state = 'Не получает сообщения'; cls = 'is-warn'; }
     else if (on && unknown) { state = 'Включён, подписка в Meta не проверена'; cls = 'is-warn'; }
     const notes = {
-      tg: 'Личка аккаунта @laserhouse_uz через Telegram для бизнеса. Отвечает по данным сайта и вашим правилам.',
+      tg: 'Личка аккаунта @laserhouse_uz через Telegram для бизнеса. Отвечает по скрипту и вашим правилам, цены берёт с сайта.',
       ig: metaOff ? 'Подписка аккаунта на сообщения в Meta выключена, поэтому Директ сюда не приходит, даже если переключатель включён. Подключается отдельно, не из панели.'
         : unknown ? 'Директ @laserhouse_uz. Отвечает по скрипту и вашим правилам. Состояние подписки в Meta сейчас не удалось проверить.'
         : 'Директ @laserhouse_uz. Отвечает по скрипту и вашим правилам.'
@@ -323,8 +355,8 @@
     const q = ui.search.trim().toLowerCase();
     const items = sections.map((s, i) => ({ s, i })).filter(({ s }) => !q || s.toLowerCase().includes(q));
     const igOff = !S.settings.igEnabled || S.system.igSubscription === 'off';
-    v.innerHTML = `${head('Скрипт', 'База знаний <em>для Директа</em>', 'Здесь факты, цифры и эталонные ответы. ИИ не копирует их дословно, а берёт как основу и строит разговор сам.')}
-      <div class="p-note">Скрипт работает только в Instagram, в Telegram он не передаётся.${igOff ? ' Instagram сейчас не отвечает клиентам, поэтому правки подействуют, когда его подключат. Проверить их можно на вкладке «Проверка».' : ''}</div>
+    v.innerHTML = `${head('Скрипт', 'База <em>знаний</em>', 'Здесь факты, цифры и эталонные ответы. В Instagram ИИ отправляет их дословно, в Telegram пересказывает своими словами.')}
+      <div class="p-note">По этому скрипту ИИ отвечает и в Instagram, и в Telegram.${igOff ? ' Instagram сейчас не отвечает клиентам, там правки подействуют, когда его включат.' : ''} Первое сообщение клиенту меняется отдельно, на вкладке «Поведение».</div>
       <div class="p-split">
         <div class="p-side">
           <input class="p-input p-side__search" data-search type="search" placeholder="Поиск по скрипту" aria-label="Поиск по скрипту" value="${esc(ui.search)}">
@@ -515,7 +547,7 @@
       if (ph) {
         const key = ph[1];
         const name = PHOTO_NAME[key.replace(/-(ru|uz)$/, '')] || key;
-        return `<div class="p-msg p-msg--ai"><img src="/assets/img/prices/${esc(key)}.jpg" alt="${esc(name)}" loading="lazy"><br><small>${esc(name)}</small></div>`;
+        return `<div class="p-msg p-msg--ai"><img src="${esc(site.photo(key))}" alt="${esc(name)}" loading="lazy"><br><small>${esc(name)}</small></div>`;
       }
       return piece.trim() ? `<div class="p-msg p-msg--ai">${esc(piece.trim())}</div>` : '';
     }).join('');
@@ -564,14 +596,14 @@
         const lost = dirtyKeys().length ? ' Несохранённые правки пропадут.' : '';
         if (!(await ask({ title: `Вернуть версию №${rev}?`, text: `ИИ начнёт отвечать по этой версии со следующего сообщения. Текущая версия останется в истории.${lost}`, ok: 'Вернуть' }))) return;
         const next = await act(() => api('restore', { rev, baseRev: S.rev }), `Версия №${rev} снова действует`);
-        if (next) { S = next; draft = {}; render(); }
+        if (next) { S = { ...next, site: S.site }; draft = {}; render(); }
       };
     });
   }
 
-  const VIEWS = { overview: viewOverview, behavior: viewBehavior, script: viewScript, rules: viewRules, test: viewTest, chats: viewChats, history: viewHistory };
+  const VIEWS = { ...site.VIEWS, overview: viewOverview, behavior: viewBehavior, script: viewScript, rules: viewRules, test: viewTest, chats: viewChats, history: viewHistory };
 
-  window.addEventListener('beforeunload', (e) => { if (S && dirtyKeys().length) e.preventDefault(); });
+  window.addEventListener('beforeunload', (e) => { if (S && anyDirty()) e.preventDefault(); });
 
   /* ---------- старт: одноразовая ссылка из бота или действующая сессия ---------- */
   (async function start() {
@@ -580,9 +612,10 @@
     const login = hash.match(/^login=([\w-]+)$/);
     // токен сразу убираем из адресной строки и истории браузера
     if (login) history.replaceState(null, '', location.pathname);
-    else if (TABS.some(([id]) => id === hash)) ui.tab = hash;
+    else if ([...TABS, ...site.TABS].some(([id]) => id === hash)) ui.tab = hash;
     try {
       S = login ? await api('login', { token: login[1] }) : await api('state');
+      site.reset();
       render();
     } catch (e) {
       if (login) return renderLogin(e.message);

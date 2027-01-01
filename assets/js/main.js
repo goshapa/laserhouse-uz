@@ -13,15 +13,7 @@
       hint_included: '«Всё тело» уже включает остальные выбранные зоны',
       other_device: 'На {device} эти же зоны — {sum}',
       dev_alex_case: 'Candela', dev_diode_case: 'HairBoss',
-      men_note: 'Мужская лазерная эпиляция — на Candela GentleLase Pro-U и HairBoss X-Fest. Цены указаны с учётом скидки.',
-      no_discount: 'Без скидки', you_save: 'выгода',
-      sale_note: 'Цены указаны с учётом скидки.',
-      quiz: {
-        alex: { name: 'Candela GentleLase Pro-U', why: 'Золотой стандарт лазерной эпиляции. Подходит для вашего типа кожи и волос, быстро обрабатывает даже большие зоны, а первые результаты видны уже после первой процедуры.' },
-        deka: { name: 'DEKA Motus PRO', why: 'Итальянская платформа с александритовым и неодимовым лазерами — работает с вашим типом кожи и волос. Технология Moveo и современное охлаждение делают процедуру мягкой и комфортной.' },
-        diode: { name: 'HairBoss X-Fest', why: 'Немецкий диод последней модели — подходит для вашего типа кожи и волос, работает круглый год и очень комфортен благодаря современному охлаждению.' },
-        light: 'Светлые и седые волосы лазер «видит» хуже. Приходите на консультацию — мастер честно скажет, будет ли результат.'
-      }
+      no_discount: 'Без скидки', you_save: 'выгода'
     },
     uz: {
       from: '{sum} dan', currency: 'so‘m', min: 'daq', hour: 'soat', session: 'muolaja',
@@ -29,15 +21,7 @@
       hint_included: '«Butun tana» boshqa tanlangan zonalarni ham o‘z ichiga oladi',
       other_device: 'Shu zonalar {device} apparatida — {sum}',
       dev_alex_case: 'Candela', dev_diode_case: 'HairBoss',
-      men_note: 'Erkaklar lazer epilyatsiyasi — Candela GentleLase Pro-U va HairBoss X-Fest’da. Narxlar chegirma bilan ko‘rsatilgan.',
-      no_discount: 'Chegirmasiz', you_save: 'foyda',
-      sale_note: 'Narxlar chegirma bilan ko‘rsatilgan.',
-      quiz: {
-        alex: { name: 'Candela GentleLase Pro-U', why: 'Lazer epilyatsiyasining oltin standarti. Teringiz va tuklaringiz turiga mos keladi, katta zonalarga ham tez ishlov beradi, birinchi natija esa birinchi muolajadan keyinoq ko‘rinadi.' },
-        deka: { name: 'DEKA Motus PRO', why: 'Aleksandrit va neodim lazerli italyan platformasi — teringiz va tuklaringiz turi bilan ishlaydi. Moveo texnologiyasi va zamonaviy sovutish muolajani yumshoq va qulay qiladi.' },
-        diode: { name: 'HairBoss X-Fest', why: 'So‘nggi modeldagi nemis diodi — teringiz va tuklaringiz turiga mos, yil davomida ishlaydi va zamonaviy sovutish tufayli juda qulay.' },
-        light: 'Och va oq tuklarni lazer yomonroq «ko‘radi». Konsultatsiyaga keling — usta natija bo‘lish-bo‘lmasligini halol aytadi.'
-      }
+      no_discount: 'Chegirmasiz', you_save: 'foyda'
     }
   };
 
@@ -54,11 +38,15 @@
   const money = (n) => fmt(n) + ' ' + t('currency');
   const tpl = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const zoneName = (k) => LH.zones[k][lang];
+  const { esc, visible } = LHContent;
+  const base = LHContent.snapshot(LH); // исходные данные: правки из панели каждый раз накладываются на них
+  // панель открывает сайт внутри себя как предпросмотр: /?edit=1
+  const editing = (() => {
+    try { return new URLSearchParams(location.search).has('edit') && window.parent !== window && window.parent.location.origin === location.origin; } catch (e) { return false; }
+  })();
 
   /* ---------- ссылки ---------- */
   $$('.js-book').forEach((a) => { if (a.getAttribute('href') === '#') a.href = LH.links.booking; });
-  $$('.js-tg').forEach((a) => { a.href = LH.links.telegram; });
-  $$('.js-ig').forEach((a) => { a.href = LH.links.instagram; });
 
   // есть бот — запись и сертификат ведут сразу в нужный раздел бота
   if (LH.links.bot) {
@@ -96,15 +84,19 @@
   }
 
   /* ---------- i18n ---------- */
-  const ruDict = {};
-  $$('[data-i18n]').forEach((el) => { ruDict[el.dataset.i18n] = el.innerHTML; });
+  const ruBase = { ...LH.ruExtra };
+  $$('[data-i18n]').forEach((el) => { if (!(el.dataset.i18n in ruBase)) ruBase[el.dataset.i18n] = el.innerHTML; });
+  ruBase.seo_title = esc(document.title);
+  ruBase.seo_desc = esc($('meta[name="description"]').content);
+  let ruDict = ruBase;
+  // текст на текущем языке; нет перевода — русский
+  const label = (k) => (lang === 'uz' && LH.uz[k] != null ? LH.uz[k] : ruDict[k]);
 
   function applyLang() {
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach((el) => {
-      const key = el.dataset.i18n;
-      const val = lang === 'uz' ? LH.uz[key] : ruDict[key];
-      if (val != null) el.innerHTML = val;
+      const val = label(el.dataset.i18n);
+      if (val != null && el.innerHTML !== val) el.innerHTML = val;
     });
     $$('.lang__btn').forEach((b) => b.classList.toggle('is-active', b.dataset.lang === lang));
     renderFrom();
@@ -115,6 +107,8 @@
     renderContra();
     renderFaq();
     renderGrowth(growthShown);
+    renderResults();
+    renderPromo();
     if (quiz.done) showQuizResult();
     requestAnimationFrame(updateSegs);
   }
@@ -128,7 +122,7 @@
 
   /* ---------- цены «от» ---------- */
   function minPrice(device) {
-    return Math.min(...['women', 'men'].flatMap((s) => (LH.prices[s][device] || []).map((r) => r[2])));
+    return Math.min(...['women', 'men'].flatMap((s) => visible(LH.prices[s][device]).map((r) => r[2])));
   }
   function renderFrom() {
     $$('.js-from').forEach((el) => {
@@ -143,8 +137,8 @@
   const calc = { sex: 'women', device: 'alex', filter: 'all', selected: new Set() };
   const groupOrder = LH.groups.map((g) => g.id).filter((id) => id !== 'all');
 
-  const currentList = () => LH.prices[calc.sex][calc.device];
-  const priceMap = (sex, device) => new Map((LH.prices[sex][device] || []).map((r) => [r[0], r]));
+  const currentList = () => visible(LH.prices[calc.sex][calc.device]);
+  const priceMap = (sex, device) => new Map(visible(LH.prices[sex][device]).map((r) => [r[0], r]));
   // прайс-листы студии (Candela / DEKA) идут со своими разделами — 5-й элемент строки
   const groupOf = (row) => row[4] || LH.zones[row[0]].g;
   const isSheet = () => currentList().some((r) => r[4]);
@@ -163,7 +157,7 @@
       }).join('');
     const note = $('.js-calc-note');
     note.hidden = !isSheet();
-    note.textContent = calc.sex === 'men' ? t('men_note') : t('sale_note');
+    note.innerHTML = label(calc.sex === 'men' ? 'men_note' : 'sale_note');
   }
 
   function fmtTime(m) {
@@ -219,8 +213,8 @@
     }
 
     // на мобильном итог виден в нижней панели
-    const barLabel = lang === 'uz' ? LH.uz.bar_book : ruDict.bar_book;
-    $('.mbar__book').textContent = keys.length ? `${barLabel} · ${fmt(total)}` : barLabel;
+    const barLabel = label('bar_book');
+    $('.mbar__book').innerHTML = keys.length ? `${barLabel} · ${fmt(total)}` : barLabel;
 
     // подсказки
     const hint = $('.js-hint');
@@ -346,9 +340,8 @@
   }
 
   function showQuizResult() {
-    const r = T[lang].quiz[quiz.result];
-    $('.js-quiz-name').textContent = r.name;
-    $('.js-quiz-why').textContent = r.why + (quiz.answers[1] === 'light' ? ' ' + T[lang].quiz.light : '');
+    $('.js-quiz-name').innerHTML = label(`name_${quiz.result}_s`);
+    $('.js-quiz-why').innerHTML = label(`quiz_why_${quiz.result}`) + (quiz.answers[1] === 'light' ? ' ' + label('quiz_light') : '');
   }
 
   $$('.quiz__step .opt').forEach((o) => o.addEventListener('click', () => {
@@ -367,10 +360,11 @@
   /* ---------- памятка ---------- */
   let prepIdx = 0;
   function renderPrep() {
+    prepIdx = Math.min(prepIdx, LH.prep.length - 1);
     $('.js-prep-tabs').innerHTML = LH.prep.map((p, i) =>
-      `<button type="button" role="tab" class="ttab${i === prepIdx ? ' is-active' : ''}" data-i="${i}" aria-selected="${i === prepIdx}"><i></i>${p[lang]}</button>`).join('');
+      `<button type="button" role="tab" class="ttab${i === prepIdx ? ' is-active' : ''}" data-i="${i}" aria-selected="${i === prepIdx}"><i></i>${esc(p[lang])}</button>`).join('');
     const p = LH.prep[prepIdx];
-    $('.js-prep-panel').innerHTML = `<h3>${p[lang]}</h3><ul>${p.items[lang].map((x, i) => `<li style="animation-delay:${i * 60}ms">${x}</li>`).join('')}</ul>`;
+    $('.js-prep-panel').innerHTML = `<h3>${esc(p[lang])}</h3><ul>${p.items[lang].map((x, i) => `<li style="animation-delay:${i * 60}ms">${esc(x)}</li>`).join('')}</ul>`;
   }
   $('.js-prep-tabs').addEventListener('click', (e) => {
     const b = e.target.closest('.ttab');
@@ -381,15 +375,15 @@
 
   /* ---------- противопоказания и FAQ ---------- */
   function renderContra() {
-    $('.js-contra').innerHTML = LH.contra[lang].map((x) => `<li>${x}</li>`).join('');
+    $('.js-contra').innerHTML = LH.contra[lang].map((x) => `<li>${esc(x)}</li>`).join('');
   }
 
   function renderFaq() {
     const openIdx = $$('.qa').findIndex((d) => d.open);
     $('.js-faq').innerHTML = LH.faq.map((f, i) => `
       <details class="qa"${i === (openIdx === -1 ? 0 : openIdx) ? ' open' : ''}>
-        <summary>${f.q[lang]}<span class="plus"></span></summary>
-        <p class="qa__a">${f.a[lang]}</p>
+        <summary>${esc(f.q[lang])}<span class="plus"></span></summary>
+        <p class="qa__a">${esc(f.a[lang]).replace(/\n/g, '<br>')}</p>
       </details>`).join('');
   }
   $('.js-faq').addEventListener('toggle', (e) => {
@@ -461,37 +455,40 @@
   const counters = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
-      const el = en.target, to = parseFloat(el.dataset.to), dec = +(el.dataset.dec || 0);
+      const el = en.target, final = el.textContent.trim();
+      counters.unobserve(el);
+      if (!/^\d+([.,]\d+)?$/.test(final)) return; // в панели вписали не число
+      const to = parseFloat(final.replace(',', '.')), dec = (final.split(/[.,]/)[1] || '').length;
       const start = performance.now(), dur = reduceMotion ? 1 : 1600;
       const tick = (now) => {
         const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
         el.textContent = (to * e).toFixed(dec).replace('.', ',');
-        if (p < 1) requestAnimationFrame(tick);
+        if (p < 1) requestAnimationFrame(tick); else el.innerHTML = label(el.dataset.i18n);
       };
       requestAnimationFrame(tick);
-      counters.unobserve(el);
     });
   }, { threshold: 0.6 });
   $$('.js-count').forEach((el) => counters.observe(el));
 
   /* ---------- до/после: карусель и просмотр на весь экран ---------- */
   const resTrack = $('.js-results');
-  if (resTrack) {
-    const step = () => resTrack.querySelector('.result').offsetWidth + 20;
+  {
+    const step = () => (resTrack.querySelector('.result') || resTrack).offsetWidth + 20;
     $('.js-res-prev').addEventListener('click', () => resTrack.scrollBy({ left: -step(), behavior: 'smooth' }));
     $('.js-res-next').addEventListener('click', () => resTrack.scrollBy({ left: step(), behavior: 'smooth' }));
 
     const lb = $('.js-lightbox');
     const lbImg = $('.js-lb-img');
-    const items = $$('.result__open', resTrack);
     let cur = 0;
     const showAt = (i) => {
-      cur = (i + items.length) % items.length;
-      const img = $('img', items[cur]);
-      lbImg.src = img.src.replace('-sm.webp', '.webp');
-      lbImg.alt = img.alt;
+      cur = (i + LH.results.length) % LH.results.length;
+      lbImg.src = LH.results[cur].full;
+      lbImg.alt = LH.results[cur][lang];
     };
-    items.forEach((b, i) => b.addEventListener('click', () => { showAt(i); lb.showModal(); }));
+    resTrack.addEventListener('click', (e) => {
+      const b = e.target.closest('.result__open');
+      if (b) { showAt(+b.dataset.index); lb.showModal(); }
+    });
     $('.js-lb-prev').addEventListener('click', () => showAt(cur - 1));
     $('.js-lb-next').addEventListener('click', () => showAt(cur + 1));
     $('.js-lb-close').addEventListener('click', () => lb.close());
@@ -530,6 +527,121 @@
     }));
   }
 
+  /* разметку не трогаем, если список не изменился: иначе фото мигали бы при каждой правке */
+  function renderResults() {
+    const html = LH.results.map((r, i) => `
+      <figure class="result" role="listitem">
+        <button type="button" class="result__open" data-index="${i}" aria-label="${esc(r[lang])}">
+          <img src="${esc(r.src)}" width="540" height="960" loading="lazy" decoding="async" alt="${lang === 'uz' ? 'Lazer epilyatsiyasidan oldin va keyin' : 'До и после лазерной эпиляции'} — ${esc(r[lang])}">
+        </button>
+        <figcaption>${esc(r[lang])}</figcaption>
+      </figure>`).join('');
+    if (renderResults.last !== html) resTrack.innerHTML = renderResults.last = html;
+  }
+
+  /* ---------- акция над первым экраном ---------- */
+  function renderPromo() {
+    const el = $('.js-promo');
+    const p = LH.promo;
+    el.hidden = !LHContent.promoActive(p);
+    if (el.hidden) return;
+    $('span', el).innerHTML = LHContent.toHtml((lang === 'uz' && p.uz) || p.ru);
+    if (p.url) { el.href = p.url; el.target = p.url[0] === '#' ? '' : '_blank'; el.rel = 'noopener'; } else el.removeAttribute('href');
+  }
+
+  /* ---------- правки из панели /ai: применяются без перезагрузки страницы ---------- */
+  const hideStyle = document.head.appendChild(document.createElement('style'));
+  function applySite(values) {
+    LHContent.apply(LH, base, values);
+    ruDict = { ...ruBase, ...LH.ru };
+    document.title = LHContent.toPlain(ruDict.seo_title);
+    $('meta[name="description"]').content = LHContent.toPlain(ruDict.seo_desc);
+
+    $$('.js-tg').forEach((a) => { a.href = LH.links.telegram; });
+    $$('.js-ig').forEach((a) => { a.href = LH.links.instagram; });
+    const phones = { 1: LH.links.phoneLabel, 2: LH.links.phone2Label };
+    $$('[data-phone]').forEach((a) => {
+      a.href = LHContent.telHref(phones[a.dataset.phone]);
+      const text = $('[data-phone-label]', a);
+      if (text) text.textContent = phones[a.dataset.phone];
+    });
+    // адрес филиала поменяли — маршрут строится до нового
+    $$('[data-map]').forEach((a) => {
+      const n = a.dataset.map;
+      a.dataset.href = a.dataset.href || a.href;
+      a.href = LH.ru[`br${n}_addr`] ? LHContent.mapUrl(LHContent.CITY[n], LHContent.toPlain(ruDict[`br${n}_addr`])) : a.dataset.href;
+    });
+    hideStyle.textContent = LH.hiddenSections.map((id) => `[data-sec="${id}"],a[href="#${id}"]{display:none!important}`).join('');
+    applyLang();
+  }
+
   /* ---------- старт ---------- */
-  applyLang();
+  let rev = -1;
+  // { rev, values }. fresh — ответ /site.json; /site-data.js может прийти из кэша и быть старее того, что уже показано
+  function onSite(site, fresh) {
+    if (!site || site.rev === rev || (!fresh && site.rev < rev)) return;
+    rev = site.rev;
+    store.set('lh-site', JSON.stringify(site));
+    applySite(site.values);
+  }
+
+  if (editing) {
+    applySite({});
+    window.LHSite = {
+      preview: applySite,
+      lang: (l) => { lang = l; applyLang(); },
+      // тексты страницы по порядку и по разделам: из них панель строит список для правки
+      catalog: () => {
+        const out = [];
+        const seen = new Set();
+        const add = (key, sec) => { if (!seen.has(key)) { seen.add(key); out.push({ key, sec, ru: LHContent.toPlain(ruBase[key]), uz: base.uz[key] == null ? null : LHContent.toPlain(base.uz[key]) }); } };
+        $$('[data-i18n]').forEach((el) => {
+          const box = el.closest('[data-sec], .hero, .header, .mobile-menu, .footer, .mbar');
+          add(el.dataset.i18n, !box ? 'other' : box.dataset.sec || box.classList[0]);
+        });
+        Object.keys(LH.ruExtra).forEach((k) => add(k, k.startsWith('quiz') ? 'quiz' : 'prices'));
+        ['seo_title', 'seo_desc'].forEach((k) => add(k, 'seo'));
+        return out;
+      },
+      focus: (key) => {
+        $$('.lh-picked').forEach((el) => el.classList.remove('lh-picked'));
+        const el = $$(`[data-i18n="${key}"]`).find((x) => x.offsetParent);
+        if (!el) return;
+        el.classList.add('lh-picked');
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    };
+    document.documentElement.classList.add('is-editing');
+    // клик по тексту открывает его в панели, а не срабатывает как ссылка
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-i18n]');
+      const list = e.target.closest('.js-faq, .js-prep-panel, .js-contra, .js-zones, .js-results, [data-phone], .js-promo');
+      const pick = el ? { key: el.dataset.i18n } : list ? { area: (list.className.match(/js-(faq|prep|contra|zones|results|promo)/) || [0, 'phone'])[1] } : null;
+      if (!pick && !e.target.closest('a')) return;
+      if (e.target.closest('.contra > summary')) { const d = e.target.closest('.contra'); d.open = !d.open; }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (pick) window.parent.postMessage({ type: 'lh-pick', ...pick }, location.origin);
+    }, true);
+    window.parent.postMessage({ type: 'lh-ready' }, location.origin);
+  } else {
+    // прошлые правки из памяти браузера — чтобы текст не мигал, пока грузятся свежие
+    let saved = null;
+    try { saved = JSON.parse(store.get('lh-site')); } catch (e) { /* нет или битые */ }
+    applySite({});
+    if (saved) onSite(saved);
+    if (window.LH_SITE) onSite(window.LH_SITE);
+    else window.lhOnSite = (site) => onSite(site); // файл ещё грузится и вызовет lhOnSite сам
+
+    // открытая страница сама подхватывает правки: сразу после загрузки, первые 5 минут раз в 10 секунд,
+    // потом раз в минуту. Скрытая вкладка не спрашивает: каждый запрос считается в лимит Vercel
+    const check = () => {
+      if (document.hidden) return;
+      fetch('/site.json').then((r) => (r.ok ? r.json() : null)).then((site) => onSite(site, true)).catch(() => { /* нет сети — покажем, что есть */ });
+    };
+    const opened = Date.now();
+    const loop = () => { check(); setTimeout(loop, Date.now() - opened < 300000 ? 10000 : 60000); };
+    loop();
+    document.addEventListener('visibilitychange', check);
+  }
 })();

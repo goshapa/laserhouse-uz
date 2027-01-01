@@ -11,7 +11,8 @@ LH.links = {
   bot: 'LaserHouseuzbot',
   instagram: 'https://www.instagram.com/laserhouse_uz/',
   phone: '+998940000048',
-  phoneLabel: '+998 94 000-00-48'
+  phoneLabel: '+998 94 000-00-48',
+  phone2Label: '+998 50 040-80-88' // Самарканд
 };
 
 /* Google Реклама: id тега (AW-…) и метки конверсий из кабинета (Цели → Конверсии).
@@ -170,6 +171,31 @@ LH.prices = {
 /* DEKA Motus PRO — цены как у Candela (только женский прайс) */
 LH.prices.women.deka = LH.prices.women.alex;
 
+/* Комплексы DEKA MOTUS PRO (фото deka-complex): цена действует при точном совпадении зон, бикини любое. По ним считает ИИ */
+LH.complexes = [
+  [['armpits', 'bikini'], 550000],
+  [['face_full', 'armpits'], 560000],
+  [['face_full', 'armpits', 'bikini'], 860000],
+  [['legs_half', 'armpits'], 680000],
+  [['legs_half', 'bikini'], 840000],
+  [['legs_half', 'bikini', 'armpits'], 910000],
+  [['legs_full', 'bikini', 'armpits'], 1100000],
+  [['legs_full', 'arms_full'], 950000],
+  [['face_full', 'armpits', 'legs_full'], 1100000],
+  [['bikini', 'armpits', 'legs_full', 'arms_full'], 1450000],
+  [['legs_half', 'arms_lower', 'bikini', 'armpits'], 1120000]
+];
+
+/* Фото «до и после»: src — в карусели, full — на весь экран */
+LH.results = [
+  { src: 'assets/img/results/result-1-sm.webp', full: 'assets/img/results/result-1.webp', ru: 'После 2 процедур', uz: '2 muolajadan keyin' },
+  { src: 'assets/img/results/result-2-sm.webp', full: 'assets/img/results/result-2.webp', ru: 'Подмышки', uz: 'Qo‘ltiq osti' },
+  { src: 'assets/img/results/result-3-sm.webp', full: 'assets/img/results/result-3.webp', ru: 'После 1 процедуры', uz: '1 muolajadan keyin' },
+  { src: 'assets/img/results/result-4-sm.webp', full: 'assets/img/results/result-4.webp', ru: 'После 5 процедур', uz: '5 muolajadan keyin' },
+  { src: 'assets/img/results/result-5-sm.webp', full: 'assets/img/results/result-5.webp', ru: 'Ноги', uz: 'Oyoqlar' },
+  { src: 'assets/img/results/result-6-sm.webp', full: 'assets/img/results/result-6.webp', ru: 'Подмышки', uz: 'Qo‘ltiq osti' }
+];
+
 LH.marquee = {
   ru: ['Бритва', 'Воск', 'Шугаринг', 'Полоски', 'Кремы', 'Эпилятор'],
   uz: ['Ustara', 'Mum', 'Shugaring', 'Chiziqlar', 'Kremlar', 'Epilyator']
@@ -291,13 +317,28 @@ LH.faq = [
   }
 ];
 
+/* Русские тексты, которых нет в index.html: их подставляет main.js */
+LH.ruExtra = {
+  men_note: 'Мужская лазерная эпиляция — на Candela GentleLase Pro-U и HairBoss X-Fest. Цены указаны с учётом скидки.',
+  sale_note: 'Цены указаны с учётом скидки.',
+  quiz_why_alex: 'Золотой стандарт лазерной эпиляции. Подходит для вашего типа кожи и волос, быстро обрабатывает даже большие зоны, а первые результаты видны уже после первой процедуры.',
+  quiz_why_deka: 'Итальянская платформа с александритовым и неодимовым лазерами — работает с вашим типом кожи и волос. Технология Moveo и современное охлаждение делают процедуру мягкой и комфортной.',
+  quiz_why_diode: 'Немецкий диод последней модели — подходит для вашего типа кожи и волос, работает круглый год и очень комфортен благодаря современному охлаждению.',
+  quiz_light: 'Светлые и седые волосы лазер «видит» хуже. Приходите на консультацию — мастер честно скажет, будет ли результат.'
+};
+
 /* Переводы интерфейса. Русский текст берётся прямо из HTML. */
 LH.uz = {
+  men_note: 'Erkaklar lazer epilyatsiyasi — Candela GentleLase Pro-U va HairBoss X-Fest’da. Narxlar chegirma bilan ko‘rsatilgan.',
+  sale_note: 'Narxlar chegirma bilan ko‘rsatilgan.',
+  quiz_why_alex: 'Lazer epilyatsiyasining oltin standarti. Teringiz va tuklaringiz turiga mos keladi, katta zonalarga ham tez ishlov beradi, birinchi natija esa birinchi muolajadan keyinoq ko‘rinadi.',
+  quiz_why_deka: 'Aleksandrit va neodim lazerli italyan platformasi — teringiz va tuklaringiz turi bilan ishlaydi. Moveo texnologiyasi va zamonaviy sovutish muolajani yumshoq va qulay qiladi.',
+  quiz_why_diode: 'So‘nggi modeldagi nemis diodi — teringiz va tuklaringiz turiga mos, yil davomida ishlaydi va zamonaviy sovutish tufayli juda qulay.',
+  quiz_light: 'Och va oq tuklarni lazer yomonroq «ko‘radi». Konsultatsiyaga keling — usta natija bo‘lish-bo‘lmasligini halol aytadi.',
   nav_results: 'Natijalar', nav_reviews: 'Sharhlar',
   res_kicker: 'Natijalar', res_title_html: 'Oldin va <em>keyin</em>',
   res_sub: 'Ustalarimizning haqiqiy ishlari — Laser House mijozlari suratlari. Ko‘rish uchun suratni bosing.',
   res_note: 'Natija individual va zona, teri hamda tuk turiga bog‘liq.',
-  res_c1: '2 muolajadan keyin', res_c2: 'Qo‘ltiq osti', res_c3: '1 muolajadan keyin', res_c4: '5 muolajadan keyin', res_c5: 'Oyoqlar', res_c6: 'Qo‘ltiq osti',
   rev_kicker: 'Sharhlar', rev_title_html: '<em>5,0</em> — mijozlarimiz bahosi',
   rev_sub: 'Yandex Xaritalar va 2GIS’da 500 dan ortiq baho. Quyidagi sharhlar to‘g‘ridan-to‘g‘ri Yandex Xaritalardan yuklanadi.',
   rev_ig: 'Dolzarb bo‘limidagi «Отзывы»', rev_tab1: 'Buyuk Ipak Yo‘li, 13', rev_tab2: 'Nukus, 72/2',

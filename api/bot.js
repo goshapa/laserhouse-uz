@@ -12,22 +12,11 @@
    Диплинки с сайта: t.me/<бот>?start=book | book_1 | book_2 | book_3 | cert | prices | branches */
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
-
-/* ---------- контент сайта (цены, FAQ, памятка) — один источник правды ---------- */
-function loadSiteData() {
-  const ctx = {};
-  ctx.window = ctx;
-  vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'data.js'), 'utf8'), ctx);
-  return ctx.LH;
-}
-const LH = loadSiteData();
+/* ---------- контент сайта (цены, FAQ, памятка) вместе с правками из панели — один источник правды ---------- */
+const site = require('./_site');
+const { LH } = site;
 
 const SITE = 'https://laserhouse.uz';
-const ADMIN_CONTACT = 'https://t.me/laserhouse_uz';
 
 const BRANCHES = {
   1: {
@@ -264,7 +253,7 @@ function menuRows(l, admin) {
     [btn(t.b_prices, `m:${l}:prices`), btn(t.b_cert, `C:${l}`)],
     [btn(t.b_branches, `m:${l}:branches`), btn(t.b_lasers, `m:${l}:lasers`)],
     [btn(t.b_prep, `m:${l}:prep`), btn(t.b_faq, `m:${l}:faq`)],
-    [url(t.b_admin, ADMIN_CONTACT)],
+    [url(t.b_admin, LH.links.telegram)],
     [btn(t.b_lang, `m:${l === 'u' ? 'r' : 'u'}:menu`), url(t.b_site, SITE)]
   ];
 }
@@ -277,7 +266,7 @@ const certs = require('./_certs')({ tg, esc, money, btn, adminChats, userLink, b
 /* ---------- ИИ-администратор: личка @laserhouse_uz (Telegram Business) и Instagram (api/ig.js) ---------- */
 const store = require('./_store');
 const session = require('./_session');
-const agent = require('./_agent')({ LH, BRANCHES, priceText, T, notifyAdmins, esc });
+const agent = require('./_agent')({ LH, BRANCHES, site, priceText, T, notifyAdmins, esc });
 
 /* ---------- запись ----------
    Состояние: l.c.b.x.d.m.q.g.k.w
@@ -332,14 +321,14 @@ function bookSections(s) {
   return groups
     .map((g) => ({
       ru: g.ru, uz: g.uz,
-      idx: list.map((r, i) => ((sheet ? r[4] : LH.zones[r[0]].g) === g.id ? i : -1)).filter((i) => i >= 0)
+      idx: list.map((r, i) => ((sheet ? r[4] : LH.zones[r[0]].g) === g.id && !r[5] ? i : -1)).filter((i) => i >= 0)
     }))
     .filter((g) => g.idx.length);
 }
 
 function selectedZones(s) {
   const m = maskOf(s);
-  return bookPrices(s).filter((_, i) => hasBit(m, i));
+  return bookPrices(s).filter((r, i) => hasBit(m, i) && !r[5]); // зону скрыли в панели — из старых кнопок она тоже пропадает
 }
 
 const zonesTotal = (s) => selectedZones(s).reduce((sum, r) => sum + r[2], 0);
@@ -417,7 +406,7 @@ async function handleBook(ctx, data) {
   if (act && /^t\d+$/.test(act)) s.m = flipBit(maskOf(s), Number(act.slice(1)));
   if (act === 'q') s.q = s.q === '1' ? '0' : '1';
   if (act === 'ok') {
-    if (!maskOf(s) && s.q !== '1') return { alert: t.zones_need };
+    if (!selectedZones(s).length && s.q !== '1') return { alert: t.zones_need };
     s.k = '1';
     s.g = '-';
   }
@@ -537,7 +526,7 @@ async function handleCert(ctx, data) {
 function priceText(kind, lang) {
   const t = T[lang];
   const [sex, dev] = { wa: ['women', 'alex'], wh: ['women', 'diode'], ma: ['men', 'alex'], mh: ['men', 'diode'] }[kind];
-  const list = LH.prices[sex][dev];
+  const list = site.visible(LH.prices[sex][dev]);
   const out = [`💎 <b>${t['t_' + kind]}</b>`];
   let group = null;
   const groupName = (row) => {
@@ -595,7 +584,7 @@ async function handleMenu(ctx, data) {
       if (arg === 'contra') {
         return show(ctx, t.contra + LH.contra[ctx.lang].map((x) => '• ' + esc(x)).join('\n'), [[back('prep'), ...homeRow(l)]]);
       }
-      if (arg != null) {
+      if (arg != null && LH.prep[Number(arg)]) { // этап могли удалить в панели, а кнопка в чате осталась
         const p = LH.prep[Number(arg)];
         return show(ctx, `📋 <b>${esc(p[ctx.lang])}</b>\n\n${p.items[ctx.lang].map((x) => '• ' + esc(x)).join('\n')}`, [[back('prep'), ...homeRow(l)]]);
       }
@@ -606,7 +595,7 @@ async function handleMenu(ctx, data) {
       ]);
 
     case 'faq':
-      if (arg != null) {
+      if (arg != null && LH.faq[Number(arg)]) {
         const f = LH.faq[Number(arg)];
         return show(ctx, `❓ <b>${esc(f.q[ctx.lang])}</b>\n\n${esc(f.a[ctx.lang])}`, [[back('faq'), ...homeRow(l)]]);
       }
@@ -710,7 +699,7 @@ async function handlePanelLogin(ctx) {
   const token = await session.issueLogin({ id: String(ctx.from.id), name: ctx.from.first_name || String(ctx.from.id) });
   return tg('sendMessage', {
     chat_id: ctx.chatId,
-    text: '🔐 Вход в панель ИИ-администратора. Ссылка одноразовая и действует 10 минут, никому её не пересылайте.',
+    text: '🔐 Вход в панель управления сайтом и ИИ. Ссылка одноразовая и действует 10 минут, никому её не пересылайте.',
     reply_markup: { inline_keyboard: [[{ text: 'Открыть панель', url: `${SITE}/ai#login=${token}` }]] }
   });
 }
@@ -821,6 +810,9 @@ async function setup(req) {
   return results;
 }
 
+/* свежие правки сайта из панели; база не ответила — работаем на прошлых */
+const sync = () => site.sync(BRANCHES).catch((e) => console.error('[site] sync', e));
+
 /* ---------- точка входа Vercel ---------- */
 module.exports = async (req, res) => {
   const secret = process.env.WEBHOOK_SECRET;
@@ -878,6 +870,7 @@ module.exports = async (req, res) => {
     if (update.update_id != null && !(await store.once(`tg:u:${update.update_id}`, 3600).catch(() => true))) {
       return res.status(200).json({ ok: true });
     }
+    await sync();
     await agent.flushOutbox().catch((e) => console.error('[agent] outbox', e));
     if (update.callback_query) await handleCallback(update.callback_query);
     else if (update.message) await handleMessage(update.message);
@@ -894,4 +887,4 @@ module.exports = async (req, res) => {
   return res.status(200).json({ ok: true });
 };
 
-module.exports._internal = { handleMessage, handleCallback, handleBusinessMessage, parseBook, bookBack, priceText, T, agent, notifyAdmins, esc, adminChats };
+module.exports._internal = { handleMessage, handleCallback, handleBusinessMessage, parseBook, bookBack, priceText, T, agent, notifyAdmins, esc, adminChats, sync };

@@ -4,14 +4,17 @@
 
 const session = require('./_session');
 const store = require('./_store');
-const { agent, adminChats } = require('./bot')._internal;
+const site = require('./_site');
+const igToken = require('./_igtoken');
+const { agent, adminChats, sync } = require('./bot')._internal;
 
 /* подписан ли Instagram-аккаунт на сообщения: без подписки Meta ничего не присылает, какой бы ни был переключатель */
 async function igSubscription() {
   if (!process.env.IG_ACCESS_TOKEN) return 'unknown';
   try {
+    await igToken.refreshIfDue();
     const res = await fetch(`https://graph.instagram.com/${process.env.IG_API_VERSION || 'v23.0'}/me/subscribed_apps`, {
-      headers: { authorization: `Bearer ${process.env.IG_ACCESS_TOKEN}` },
+      headers: { authorization: `Bearer ${await igToken.getToken()}` },
       signal: AbortSignal.timeout(3000)
     });
     const json = await res.json();
@@ -26,6 +29,7 @@ async function state(me) {
   return {
     me,
     ...(await agent.panelState()),
+    site: await site.panelState(),
     system: {
       claude: !!process.env.ANTHROPIC_API_KEY,
       killSwitch: process.env.AI_ENABLED === '0',
@@ -70,6 +74,17 @@ const ACTIONS = {
     await agent.restorePrompts({ rev: b.rev, baseRev: b.baseRev, by: me.name });
     return state(me);
   },
+  /* сайт: тексты, цены, фото, акция. Бот и ИИ подхватывают правки со следующего сообщения */
+  async 'site.save'(b, me) {
+    await site.save({ values: b.values, baseRev: b.baseRev, by: me.name, note: b.note });
+    return { site: await site.panelState() };
+  },
+  async 'site.restore'(b, me) {
+    await site.restore({ rev: b.rev, baseRev: b.baseRev, by: me.name });
+    return { site: await site.panelState() };
+  },
+  'site.upload': async (b) => ({ url: await site.upload(b.image) }),
+
   settings: async (b) => ({ settings: await agent.setSettings(b.patch || {}) }),
 
   async 'paused.list'() {
@@ -117,7 +132,7 @@ const ACTIONS = {
       .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content)
       .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }))
       .slice(-agent.HISTORY_LIMIT);
-    return agent.sandbox({ channel: channelOf(b.channel), history, text, draft: b.draft, priceAgoMin: b.priceAgoMin });
+    return agent.sandbox({ channel: channelOf(b.channel), history, text, draft: b.draft, priceAgoMin: b.priceAgoMin, model: b.model, effort: b.effort });
   },
   preview: async (b) => ({ text: await agent.preview({ channel: channelOf(b.channel), draft: b.draft }) })
 };
@@ -149,9 +164,8 @@ module.exports = async (req, res) => {
     if (!me || !adminChats().includes(me.id)) return res.status(401).json({ error: 'Нужно войти.' });
 
     if (!Object.prototype.hasOwnProperty.call(ACTIONS, body.action)) return res.status(400).json({ error: 'Неизвестное действие.' });
+    if (body.action === 'test' || body.action === 'preview') await sync(); // проверка считает по тем же ценам, что и ответы клиентам
     return res.status(200).json(await ACTIONS[body.action](body, me));
   } catch (e) {
     if (!e.status) console.error('[panel]', body.action, e);
-    return res.status(e.status || 500).json({ error: e.status ? e.message : 'Что-то пошло не так. Попробуйте ещё раз.' });
-  }
-};
+    return res.status(e.status || 500).json({ error: e.status ? e.message : 'Что-то п

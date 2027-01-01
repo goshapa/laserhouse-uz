@@ -634,3 +634,17 @@ details[open] > summary .plus::after { transform: translate(-50%, -50%) rotate(0
   .lightbox__prev { left: 8px; }
   .lightbox__next { right: 8px; }
 }
+
+/* ---------- акция над первым экраном (включается в панели /ai) ---------- */
+.promo { position: relative; z-index: 2; display: block; margin-top: var(--header-h); padding: 14px 24px; text-align: center; background: var(--gold); color: #14110d; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.promo[hidden] { display: none; }
+.promo em { font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+.promo:not([hidden]) + .hero { padding-top: 48px; min-height: calc(100svh - var(--header-h) - 48px); }
+li:empty { display: none; }
+
+/* ---------- предпросмотр внутри панели: что можно нажать и поправить ---------- */
+.is-editing [data-i18n], .is-editing .js-faq, .is-editing .js-prep-panel, .is-editing .js-contra, .is-editing .js-zones, .is-editing .js-results, .is-editing [data-phone] { cursor: pointer; }
+.is-editing [data-i18n]:hover, .is-editing .js-faq:hover, .is-editing .js-prep-panel:hover, .is-editing .js-contra:hover, .is-editing .js-zones:hover, .is-editing .js-results:hover, .is-editing [data-phone]:hover { outline: 1px dashed var(--gold); outline-offset: 4px; }
+.is-editing .lh-picked { outline: 2px solid var(--gold) !important; outline-offset: 4px; }
+.is-editing { scrollbar-width: thin; scrollbar-color: #4a4338 transparent; }
+.is-editing .reveal { opacity: 1; transform: none; }
