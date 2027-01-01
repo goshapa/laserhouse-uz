@@ -41,25 +41,15 @@ async function state(me) {
 
 const channelOf = (v) => (v === 'ig' ? 'ig' : 'tg');
 
-/* чат Instagram по логину: сначала из запомненных, иначе перебираем чаты, которые помнит ИИ */
+/* чат Instagram по логину. Логин запоминает api/ig.js, когда клиент пишет: перебирать профили всех чатов нельзя,
+   их тысячи, и Meta ограничивает такие запросы */
 const loginOf = (v) => String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').toLowerCase();
 async function findIgChat(raw) {
   const login = loginOf(raw);
   if (!login) throw Object.assign(new Error('Укажите логин аккаунта.'), { status: 400 });
-  const cached = await store.get(`ig:login:${login}`);
-  if (cached) return cached;
-  const { clientName } = require('./ig');
-  const ids = await agent.igChatIds();
-  for (let i = 0; i < ids.length; i += 20) {
-    const part = ids.slice(i, i + 20);
-    const names = await Promise.all(part.map((id) => clientName(id)));
-    const hit = names.findIndex((n) => String(n).toLowerCase() === '@' + login);
-    if (hit >= 0) {
-      await store.set(`ig:login:${login}`, part[hit], 30 * 24 * 3600);
-      return part[hit];
-    }
-  }
-  throw Object.assign(new Error('ИИ не помнит чат с этим логином.'), { status: 404 });
+  const id = await store.get(`ig:login:${login}`);
+  if (id) return id;
+  throw Object.assign(new Error('Чат с этим логином пока не найден. Пусть с этого аккаунта придёт новое сообщение в Директ, затем повторите.'), { status: 404 });
 }
 const badRule = () => Object.assign(new Error('Список правил изменился, например из бота. Обновите страницу.'), { status: 409 });
 

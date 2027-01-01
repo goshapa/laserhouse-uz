@@ -810,13 +810,6 @@ module.exports = function createAgent({ LH, BRANCHES, site, priceText, T, notify
   const igFinal = (raw, who, history, text, p = DEFAULTS) => igAdminOnly(igPriceQuestions(
     igPriceGuard(igCompose(igSeriesFirst(raw, history, text), who, history, text, p), priceAgoFor(who, history, text), who.menAd || menChat(history, text), dekaChat(history)), history, text), who, text);
 
-  /* все чаты Instagram, про которые ИИ что-то помнит */
-  async function igChatIds() {
-    const prefixes = [histKey('ig', ''), igDoneKey(''), pauseKey('ig', '')];
-    const found = await Promise.all(prefixes.map(async (x) => (await store.keys(x)).map((k) => k.slice(x.length))));
-    return [...new Set(found.flat())];
-  }
-
   /* что ИИ помнит о чате: для вкладки «Переписки» в панели */
   async function igChatInfo(chatId) {
     const [history, paused, priceAt, pauseLeft] = await Promise.all([
@@ -985,7 +978,7 @@ module.exports = function createAgent({ LH, BRANCHES, site, priceText, T, notify
   }
 
   return {
-    reply, pause, isPaused, pausedIg, resumeIg, igOnly, igChatIds, igForget, igChatInfo, active, enabled, flushOutbox, kbList, kbAdd, kbRemove, kbUpdate, splitText,
+    reply, pause, isPaused, pausedIg, resumeIg, igOnly, igForget, igChatInfo, active, enabled, flushOutbox, kbList, kbAdd, kbRemove, kbUpdate, splitText,
     panelState, savePrompts, restorePrompts, setSettings, sandbox, preview, HISTORY_LIMIT,
     _priceQuote: priceQuote, _systemTg: () => systemTg(), _systemIg: () => systemIg(), _igExpand: igExpand, _igPriceGuard: igPriceGuard, _menChat: menChat, _photoFailed: photoFailed, _igPriceQuestions: igPriceQuestions, _igCalm: igCalm, _tgCalm: tgCalm, _toParts: (a) => toParts(a, photoUrl), _priceQuote: priceQuote
   };

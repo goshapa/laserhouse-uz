@@ -62,6 +62,8 @@ function signatureOk(raw, header) {
 
 async function clientLabel(igsid) {
   const p = await ig(`${igsid}?fields=name,username`);
+  // по логину панель находит чат: «Начать чат заново» и «Переписки»
+  if (p.username) await store.set(`ig:login:${String(p.username).toLowerCase()}`, igsid, 90 * 24 * 3600);
   const name = esc(p.name || 'Клиент');
   return p.username ? `${name} (<a href="https://instagram.com/${esc(p.username)}">@${esc(p.username)}</a>)` : name;
 }
