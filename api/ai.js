@@ -5,16 +5,14 @@
 const session = require('./_session');
 const store = require('./_store');
 const site = require('./_site');
-const igToken = require('./_igtoken');
 const { agent, adminChats, sync } = require('./bot')._internal;
 
 /* подписан ли Instagram-аккаунт на сообщения: без подписки Meta ничего не присылает, какой бы ни был переключатель */
 async function igSubscription() {
   if (!process.env.IG_ACCESS_TOKEN) return 'unknown';
   try {
-    await igToken.refreshIfDue();
     const res = await fetch(`https://graph.instagram.com/${process.env.IG_API_VERSION || 'v23.0'}/me/subscribed_apps`, {
-      headers: { authorization: `Bearer ${await igToken.getToken()}` },
+      headers: { authorization: `Bearer ${process.env.IG_ACCESS_TOKEN}` },
       signal: AbortSignal.timeout(3000)
     });
     const json = await res.json();
@@ -168,4 +166,6 @@ module.exports = async (req, res) => {
     return res.status(200).json(await ACTIONS[body.action](body, me));
   } catch (e) {
     if (!e.status) console.error('[panel]', body.action, e);
-    return res.status(e.status || 500).json({ error: e.status ? e.message : 'Что-то п
+    return res.status(e.status || 500).json({ error: e.status ? e.message : 'Что-то пошло не так. Попробуйте ещё раз.' });
+  }
+};
