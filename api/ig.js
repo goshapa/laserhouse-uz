@@ -4,7 +4,8 @@
    Переменные окружения:
      IG_ACCOUNT_ID    — ID Instagram-аккаунта. Задан — работаем через Unified Login (graph.facebook.com),
                         не задан — через Instagram Login (graph.instagram.com)
-     IG_ACCESS_TOKEN  — токен из Meta App → Instagram API → Generate token
+     IG_ACCESS_TOKEN  — токен из Meta App → Instagram API → Generate token. При Instagram Login дальше
+                        продлевается сам (api/_igtoken.js); новый токен, вписанный сюда, важнее продлённого
      IG_APP_SECRET    — секрет, которым подписаны вебхуки: при Unified Login «Секрет приложения» из настроек,
                         при Instagram Login «Секрет приложения Instagram»
      IG_VERIFY_TOKEN  — любая строка; та же вписывается в Meta при настройке вебхука
@@ -13,6 +14,7 @@
 
 const crypto = require('crypto');
 const store = require('./_store');
+const igToken = require('./_igtoken');
 const { agent, notifyAdmins, esc, sync } = require('./bot')._internal;
 
 const unified = () => !!process.env.IG_ACCOUNT_ID;
@@ -25,11 +27,11 @@ const messagesPath = () => (unified() ? `${process.env.IG_ACCOUNT_ID}/messages` 
 async function ig(pathPart, body) {
   const res = await fetch(api(pathPart), {
     method: body ? 'POST' : 'GET',
-    headers: { authorization: `Bearer ${process.env.IG_ACCESS_TOKEN}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${await igToken.getToken()}`, 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined
   });
   const json = await res.json().catch(() => ({}));
-  if (json.error) console.error(`[ig] ${pathPart}: ${json.error.message}`);
+  if (json.error) console.error(`[ig] ${pathPart}: ${igToken.scrub(json.error.message)}`);
   return json;
 }
 
@@ -170,6 +172,9 @@ module.exports = async (req, res) => {
 
   let body = {};
   try { body = JSON.parse(raw); } catch (e) { return res.status(400).end(); }
+
+  // до ответов: неизвестно, действует ли прежний токен после продления
+  await igToken.refreshIfDue();
 
   try {
     await sync();

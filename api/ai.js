@@ -5,14 +5,16 @@
 const session = require('./_session');
 const store = require('./_store');
 const site = require('./_site');
+const igToken = require('./_igtoken');
 const { agent, adminChats, sync } = require('./bot')._internal;
 
 /* подписан ли Instagram-аккаунт на сообщения: без подписки Meta ничего не присылает, какой бы ни был переключатель */
 async function igSubscription() {
   if (!process.env.IG_ACCESS_TOKEN) return 'unknown';
   try {
+    await igToken.refreshIfDue();
     const res = await fetch(`https://graph.instagram.com/${process.env.IG_API_VERSION || 'v23.0'}/me/subscribed_apps`, {
-      headers: { authorization: `Bearer ${process.env.IG_ACCESS_TOKEN}` },
+      headers: { authorization: `Bearer ${await igToken.getToken()}` },
       signal: AbortSignal.timeout(3000)
     });
     const json = await res.json();
