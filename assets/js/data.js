@@ -12,7 +12,7 @@ LH.links = {
   instagram: 'https://www.instagram.com/laserhouse_uz/',
   phone: '+998940000048',
   phoneLabel: '+998 94 000-00-48',
-  phone2Label: '+998 50 040-80-88' // Самарканд
+  phone2Label: '+998 77 920-10-00' // Самарканд
 };
 
 /* Google Реклама: id тега (AW-…) и метки конверсий из кабинета (Цели → Конверсии).

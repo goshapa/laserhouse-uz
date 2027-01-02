@@ -372,10 +372,12 @@ module.exports = function createAgent({ LH, BRANCHES, site, priceText, T, notify
 
 Оформление: без markdown (никаких *, #, таблиц, цитат). Фото вставляй отдельной строкой меткой вида [[photo:ключ]], клиент получит фото на этом месте. Другие метки не придумывай. Несколько отдельных сообщений раздели строкой, где стоит только ===`;
 
-  const common = (p) => `${p.character}\n\n${p.pricing}\n\n${p.scope}\n${FIXED}`;
+  /* номер берём из контактов: смена телефона в панели сразу доходит до ИИ */
+  const samarkandPhone = () => `Клиент прямо спросил про Самарканд или телефон самаркандского филиала — назови в ответе его номер: ${BRANCHES[3].phone}. В остальных случаях этот номер не упоминай; на обычный вопрос о телефоне давай номер из скрипта.`;
+  const common = (p) => `${p.character}\n\n${p.pricing}\n\n${p.scope}\n${samarkandPhone()}\n${FIXED}`;
   const zonesBlock = `# Ключи зон для price_quote (ключ — RU / UZ)\n${ZONES}`;
   const systemTg = (p = DEFAULTS) => `${p.tg}\n\n${common(p)}\n\n# Скрипт\n${p.script}\n\n${knowledge()}\n\n${zonesBlock}`;
-  const systemIg = (p = DEFAULTS) => `${p.ig}\n\n${p.pricing}\n\n${p.scope}\n${FIXED}\n\n# Скрипт\n${p.script}\n\n${zonesBlock}`;
+  const systemIg = (p = DEFAULTS) => `${p.ig}\n\n${p.pricing}\n\n${p.scope}\n${samarkandPhone()}\n${FIXED}\n\n# Скрипт\n${p.script}\n\n${zonesBlock}`;
 
   /* фото из скрипта лежат на сайте: метка [[photo:ключ]] → assets/img/prices/ключ.jpg или фото, загруженное в панели */
   const photoUrl = (key) => (site.PHOTOS.includes(key) ? `https://laserhouse.uz${LH.photos[key] || `/assets/img/prices/${key}.jpg`}` : null);

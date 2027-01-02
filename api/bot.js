@@ -34,7 +34,7 @@ const BRANCHES = {
     uz: { name: 'Nukus', addr: 'Nukus ko‘chasi, 72/2, Mirobod tumani', land: 'Rossiya elchixonasi qarshisida' }
   },
   3: {
-    city: 's', phone: '+998 50 040-80-88',
+    city: 's', phone: '+998 77 920-10-00',
     booking: null,
     map: 'https://yandex.uz/maps/?text=' + encodeURIComponent('Самарканд, улица Буюк Ипак Йули, 25'),
     ru: { name: 'Самарканд', addr: 'ул. Буюк Ипак Йули, 25', land: 'школа №14' },
